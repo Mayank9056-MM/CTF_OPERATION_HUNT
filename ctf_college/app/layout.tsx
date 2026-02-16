@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CTF-College-Project",
+  title: "Hunt-OSINT",
   description: "CTF-College-Project",
 };
 
