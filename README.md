@@ -37,3 +37,7 @@
 5. Submits flag on scoreboard
 
 6. Gets points 🎉
+
+### OSINT
+- Open Source Intelligence
+- You hide clues across the internet → players investigate → find the flag

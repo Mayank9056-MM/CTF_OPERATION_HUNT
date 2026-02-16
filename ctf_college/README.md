@@ -1,36 +1,172 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CTF Application
 
-## Getting Started
+- Building a CTF application to host a event in college
 
-First, run the development server:
+## Tech Stack
+
+### Frontend
+
+- Next.js (App Router)
+- Tailwind CSS
+- shadcn/ui (components)
+- TanStack React Query (API state)
+- Zustand (auth + global state)
+
+### Backend
+
+- Next.js Route Handlers (API routes)
+- MongoDB Atlas
+- Mongoose
+
+### Auth
+
+- NextAuth or jwt
+
+## Project Structure
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+  ctf-platform/
+│
+├── app/
+│   ├── page.tsx                 → landing page
+│   ├── login/page.tsx
+│   ├── register/page.tsx
+│   ├── dashboard/page.tsx       → list of challenges
+│   └── challenge/
+│       └── [id]/page.tsx        → challenge detail page
+│
+├── components/
+│   ├── Navbar.tsx
+│   ├── ChallengeCard.tsx
+│   ├── FlagInput.tsx
+│   └── EvidenceFiles.tsx
+│
+├── lib/
+│   ├── db.ts
+│   ├── models/
+│   │   ├── User.ts
+│   │   ├── Challenge.ts
+│   │   └── Submission.ts
+│   └── auth.ts
+│
+├── app/api/
+│   ├── auth/
+│   ├── challenges/
+│   └── submit/
+│
+├── public/files/               → OSINT evidence files
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database Models
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. User Model
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+  {
+  username,
+  email,
+  password,
+  score: Number,
+  solvedChallenges: [challengeId]
+}
+```
 
-## Learn More
+2. Challenge Model
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+   {
+  title: "Operation Hunt",
+  category: "OSINT",
+  difficulty: "Easy",
+  description: "Investigate the evidence files.",
+  files: [
+    "/files/courier.jpg",
+    "/files/notes.txt",
+    "/files/satellite.png"
+  ],
+  questions: [
+    { id:1, question:"Find the city", flag:"flag{Abbottabad}", points:100 },
+    { id:2, question:"Find operation name", flag:"flag{Neptune_Spear}", points:150 },
+    { id:3, question:"Find the date", flag:"flag{2011_05_02}", points:200 }
+  ]
+}
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Submission Model
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+  {
+  userId,
+  challengeId,
+  questionId,
+  isCorrect,
+  submittedFlag,
+  createdAt
+}
+```
 
-## Deploy on Vercel
+## 🔄 App Flow (User Journey)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Landing Page
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+"Can you think like an investigator?"
+[ Start Challenge ]
+```
+
+2. Dashboard Page
+
+```bash
+ 🕵️ Operation Hunt
+Difficulty: Easy
+Points: 450
+Status: Not Solved
+```
+
+3. Challenge Page Layout (Important)
+
+Example:
+
+```bash
+
+------------------------------------------------
+ Title: Operation Hunt
+------------------------------------------------
+ Story / Mission Brief
+
+ Evidence Files:
+ [ courier.jpg ] [ notes.txt ] [ satellite.png ]
+
+ Questions:
+ Q1 input → submit
+ Q2 input → submit
+ Q3 input → submit
+------------------------------------------------
+```
+
+## 🎨 UI Ideas (Make it feel like hacking)
+
+- dark theme + terminal vibe
+
+### Colors
+
+- Background: black / slate-950
+- Accent: green or orange (hacker feel)
+- Font: mono for flags (JetBrains Mono)
+
+## 📡 Required APIs
+
+```bash
+  You need only 4 APIs to start:
+
+Method | Endpoint        | Purpose
+-----------------------------------
+POST   | /api/register   |	create user
+-----------------------------------
+POST   | /api/login      | login
+-----------------------------------
+GET    | /api/challenges |	list challenges
+-----------------------------------
+POST   | /api/submit     | check flag
+-----------------------------------
+```
