@@ -1,43 +1,36 @@
-# CTF College Event (HVPM COET)
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
-## Working
+## Getting Started
 
-### CTF
+First, run the development server:
 
-- gamified hacking competition where players solve challenges to find hidden flags
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
 
-- Think of it like an escape room for hackers
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-- Players solve puzzles in different categories and submit flags to earn points
+You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
-## Types of CTF's
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-1. Jeopardy Style
+## Learn More
 
-- Players solve independent challenges from categories
+To learn more about Next.js, take a look at the following resources:
 
-2. Attack-Defense
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-- Teams hack each other’s servers
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-3. King of the Hill
+## Deploy on Vercel
 
-- Hold control of a server for points
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-## How a CTF Works (Flow)
-
-1. Player opens challenge
-
-2. Gets a problem (website/file/code)
-
-3. Finds vulnerability / solves puzzle
-
-4. Gets flag
-
-5. Submits flag on scoreboard
-
-6. Gets points 🎉
-
-### OSINT
-- Open Source Intelligence
-- You hide clues across the internet → players investigate → find the flag
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
