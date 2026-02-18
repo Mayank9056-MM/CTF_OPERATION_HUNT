@@ -10,7 +10,7 @@ export const useLogin = () => {
   return useMutation({
     mutationFn: loginUser,
     onSuccess: () => {
-      router.push("/game"); // redirect after login
+      router.push("/"); // redirect after login
       router.refresh();
     },
   });
