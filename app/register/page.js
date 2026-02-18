@@ -1,9 +1,11 @@
 import React from 'react'
 
-const page = () => {
+const RegisterPage = () => {
   return (
-    <div>page</div>
+    <div>
+      
+    </div>
   )
 }
 
-export default page
+export default RegisterPage
