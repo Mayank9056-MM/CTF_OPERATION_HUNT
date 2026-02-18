@@ -362,7 +362,7 @@ export default function LoginPage() {
 
           <CardFooter className="flex-col space-y-4 border-t border-green-500/20 pt-6">
             <div className="text-center text-sm">
-              <span className="text-green-600">Don't have an account? </span>
+              <span className="text-green-600">Don&apos;t have an account? </span>
               <Link
                 href="/register"
                 className="text-orange-400 hover:text-orange-300 underline font-bold transition-colors"
