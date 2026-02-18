@@ -10,7 +10,13 @@ const generateAccessToken = async (userId) => {
     const user = await User.findById(userId);
 
     if (!user) {
-      throw new ApiError(400, "user not found please register");
+      return NextResponse.json(
+        {
+          success: false,
+          message: "User does not exist",
+        },
+        { status: 400 },
+      );
     }
 
     const accessToken = user.generateAccessToken();
@@ -19,9 +25,15 @@ const generateAccessToken = async (userId) => {
 
     return accessToken;
   } catch (error) {
-    throw new ApiError(
-      500,
-      "something went wrong while generating access token",
+    console.log(error);
+    return NextResponse.json(
+      {
+        success: false,
+        message: "something went wrong while generating access token",
+      },
+      {
+        status: 500,
+      },
     );
   }
 };
@@ -30,7 +42,7 @@ export async function POST(request) {
   try {
     await connectDB();
 
-    const body = request.json();
+    const body = await request.json();
 
     const { email, password } = body;
 
@@ -69,6 +81,15 @@ export async function POST(request) {
       );
     }
 
+    const user = await User.findById(loggedInUser._id).select("-password");
+
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "User does not exist" },
+        { status: 400 },
+      );
+    }
+
     cookies().set("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -78,7 +99,7 @@ export async function POST(request) {
     });
 
     return NextResponse.json(
-      { success: false, message: "Login successful", user: loggedInUser },
+      { success: true, message: "Login successful", user },
       { status: 200 },
     );
   } catch (error) {
