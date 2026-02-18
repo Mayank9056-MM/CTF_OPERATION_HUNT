@@ -90,7 +90,12 @@ export async function POST(request) {
       );
     }
 
-    cookies().set("token", token, {
+    const response = NextResponse.json(
+      { success: true, message: "Login successful", user },
+      { status: 200 },
+    );
+
+    response.cookies.set("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
@@ -98,10 +103,7 @@ export async function POST(request) {
       path: "/",
     });
 
-    return NextResponse.json(
-      { success: true, message: "Login successful", user },
-      { status: 200 },
-    );
+    return response;
   } catch (error) {
     console.log(error);
     return NextResponse.json(

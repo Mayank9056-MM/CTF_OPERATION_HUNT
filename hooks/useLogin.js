@@ -9,6 +9,7 @@ export const useLogin = () => {
     mutationFn: loginUser,
     onSuccess: () => {
       router.push("/game"); // redirect after login
+      router.refresh();
     },
   });
 };
