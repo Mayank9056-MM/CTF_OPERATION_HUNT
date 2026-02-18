@@ -1,37 +1,37 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Home, Search, AlertTriangle, Terminal, ArrowLeft } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Home, Search, AlertTriangle, Terminal, ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   const router = useRouter();
-  const [glitchText, setGlitchText] = useState('404');
-  const [glitchSubtext, setGlitchSubtext] = useState('NOT FOUND');
+  const [glitchText, setGlitchText] = useState("404");
+  const [glitchSubtext, setGlitchSubtext] = useState("NOT FOUND");
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [scanlinePosition, setScanlinePosition] = useState(0);
   const [terminalLines, setTerminalLines] = useState([
-    '> Attempting to locate requested resource...',
-    '> Scanning database... [FAILED]',
-    '> Checking cache... [FAILED]',
-    '> ERROR: Resource not found in system',
-    '> Status Code: 404',
-    '> Recommendation: Navigate to valid route',
+    "> Attempting to locate requested resource...",
+    "> Scanning database... [FAILED]",
+    "> Checking cache... [FAILED]",
+    "> ERROR: Resource not found in system",
+    "> Status Code: 404",
+    "> Recommendation: Navigate to valid route",
   ]);
 
   // Glitch effect on 404
   useEffect(() => {
     const glitchInterval = setInterval(() => {
-      const glitchChars = ['4', '0', '4', '@', '#', '$', '4', '0', '4'];
+      const glitchChars = ["4", "0", "4", "@", "#", "$", "4", "0", "4"];
       const randomGlitch = Array(3)
         .fill(0)
         .map(() => glitchChars[Math.floor(Math.random() * glitchChars.length)])
-        .join('');
+        .join("");
       setGlitchText(randomGlitch);
-      setTimeout(() => setGlitchText('404'), 100);
+      setTimeout(() => setGlitchText("404"), 100);
     }, 2000);
 
     return () => clearInterval(glitchInterval);
@@ -40,10 +40,16 @@ export default function NotFound() {
   // Glitch effect on subtext
   useEffect(() => {
     const glitchSubInterval = setInterval(() => {
-      const phrases = ['NOT FOUND', 'N0T F0UND', 'N07 F0UN0', '### #####', 'NOT FOUND'];
+      const phrases = [
+        "NOT FOUND",
+        "N0T F0UND",
+        "N07 F0UN0",
+        "### #####",
+        "NOT FOUND",
+      ];
       const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
       setGlitchSubtext(randomPhrase);
-      setTimeout(() => setGlitchSubtext('NOT FOUND'), 150);
+      setTimeout(() => setGlitchSubtext("NOT FOUND"), 150);
     }, 3000);
 
     return () => clearInterval(glitchSubInterval);
@@ -69,10 +75,10 @@ export default function NotFound() {
   // Add new terminal line periodically
   useEffect(() => {
     const messages = [
-      '> Attempting alternative route lookup...',
-      '> Checking sitemap... [NO MATCH]',
-      '> Did you mean: /challenges ?',
-      '> Suggestion: Return to homepage',
+      "> Attempting alternative route lookup...",
+      "> Checking sitemap... [NO MATCH]",
+      "> Did you mean: / ?",
+      "> Suggestion: Return to homepage",
     ];
 
     let messageIndex = 0;
@@ -105,8 +111,8 @@ export default function NotFound() {
               linear-gradient(rgba(239, 68, 68, 0.4) 1px, transparent 1px),
               linear-gradient(90deg, rgba(239, 68, 68, 0.4) 1px, transparent 1px)
             `,
-            backgroundSize: '40px 40px',
-            animation: 'gridScroll 20s linear infinite',
+            backgroundSize: "40px 40px",
+            animation: "gridScroll 20s linear infinite",
           }}
         />
       </div>
@@ -129,7 +135,13 @@ export default function NotFound() {
 
       {/* Noise texture */}
       <div className="fixed inset-0 opacity-[0.015] pointer-events-none mix-blend-overlay">
-        <div className="w-full h-full" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 400 400\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' /%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\' /%3E%3C/svg%3E")' }} />
+        <div
+          className="w-full h-full"
+          style={{
+            backgroundImage:
+              "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' /%3E%3C/svg%3E\")",
+          }}
+        />
       </div>
 
       <div className="relative z-10 w-full max-w-4xl px-6 py-12">
@@ -153,9 +165,9 @@ export default function NotFound() {
             </span>
             <span
               className="absolute inset-0 text-red-300 opacity-40"
-              style={{ 
-                transform: 'translate(-3px, 3px)',
-                animation: 'glitchSkew 0.5s infinite',
+              style={{
+                transform: "translate(-3px, 3px)",
+                animation: "glitchSkew 0.5s infinite",
               }}
             >
               {glitchText}
@@ -189,17 +201,32 @@ export default function NotFound() {
               </span>
             </div>
             <div className="p-4 font-mono text-xs space-y-1 max-h-64 overflow-y-auto">
-              {terminalLines.map((line, idx) => (
-                <div key={idx} className={`${
-                  line?.includes('ERROR') || line?.includes('FAILED') 
-                    ? 'text-red-400' 
-                    : line.includes('Recommendation') || line.includes('Suggestion')
-                    ? 'text-orange-400'
-                    : 'text-green-500'
-                }`}>
-                  {line}
-                </div>
-              ))}
+              {terminalLines.map((line, idx) => {
+                const text = line ?? ""; // ← THIS prevents the crash
+
+                const isError =
+                  text.includes("ERROR") || text.includes("FAILED");
+
+                const isSuggestion =
+                  text.includes("Recommendation") ||
+                  text.includes("Suggestion");
+
+                return (
+                  <div
+                    key={idx}
+                    className={
+                      isError
+                        ? "text-red-400"
+                        : isSuggestion
+                          ? "text-orange-400"
+                          : "text-green-500"
+                    }
+                  >
+                    {text}
+                  </div>
+                );
+              })}
+
               <div className="flex items-center gap-2 mt-2">
                 <span className="text-red-400">&gt;</span>
                 <span className="animate-pulse">█</span>
@@ -213,15 +240,19 @@ export default function NotFound() {
               <Search className="w-5 h-5" />
               What you can do:
             </h3>
-            
+
             <div className="space-y-4">
               <div className="flex items-start gap-3">
                 <div className="w-6 h-6 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0 mt-1">
                   <span className="text-green-400 text-xs">1</span>
                 </div>
                 <div>
-                  <div className="text-green-400 font-bold text-sm mb-1">Check the URL</div>
-                  <div className="text-green-600 text-xs">Make sure you typed it correctly</div>
+                  <div className="text-green-400 font-bold text-sm mb-1">
+                    Check the URL
+                  </div>
+                  <div className="text-green-600 text-xs">
+                    Make sure you typed it correctly
+                  </div>
                 </div>
               </div>
 
@@ -230,8 +261,12 @@ export default function NotFound() {
                   <span className="text-green-400 text-xs">2</span>
                 </div>
                 <div>
-                  <div className="text-green-400 font-bold text-sm mb-1">Go back</div>
-                  <div className="text-green-600 text-xs">Return to the previous page</div>
+                  <div className="text-green-400 font-bold text-sm mb-1">
+                    Go back
+                  </div>
+                  <div className="text-green-600 text-xs">
+                    Return to the previous page
+                  </div>
                 </div>
               </div>
 
@@ -240,8 +275,12 @@ export default function NotFound() {
                   <span className="text-green-400 text-xs">3</span>
                 </div>
                 <div>
-                  <div className="text-green-400 font-bold text-sm mb-1">Start fresh</div>
-                  <div className="text-green-600 text-xs">Go to the homepage</div>
+                  <div className="text-green-400 font-bold text-sm mb-1">
+                    Start fresh
+                  </div>
+                  <div className="text-green-600 text-xs">
+                    Go to the homepage
+                  </div>
                 </div>
               </div>
 
@@ -250,8 +289,12 @@ export default function NotFound() {
                   <span className="text-green-400 text-xs">4</span>
                 </div>
                 <div>
-                  <div className="text-green-400 font-bold text-sm mb-1">Report issue</div>
-                  <div className="text-green-600 text-xs">Contact support if needed</div>
+                  <div className="text-green-400 font-bold text-sm mb-1">
+                    Report issue
+                  </div>
+                  <div className="text-green-600 text-xs">
+                    Contact support if needed
+                  </div>
                 </div>
               </div>
             </div>
@@ -268,7 +311,7 @@ export default function NotFound() {
             <ArrowLeft className="w-5 h-5 mr-2" />
             GO BACK
           </Button>
-          
+
           <Link href="/">
             <Button className="px-8 py-6 text-lg bg-gradient-to-r from-green-500 to-orange-500 hover:from-green-400 hover:to-orange-400 text-black font-bold shadow-lg shadow-green-500/50 hover:shadow-orange-500/70 transition-all transform hover:scale-105">
               <Home className="w-5 h-5 mr-2" />
@@ -282,20 +325,22 @@ export default function NotFound() {
           <h4 className="text-lg font-bold text-green-400 mb-4 text-center">
             Popular Pages
           </h4>
-          
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { label: 'Home', href: '/', icon: '🏠' },
-              { label: 'Register', href: '/register', icon: '📝' },
-              { label: 'Login', href: '/login', icon: '🔐' },
-              { label: 'Challenges', href: '/challenges', icon: '🎯' },
+              { label: "Home", href: "/", icon: "🏠" },
+              { label: "Register", href: "/register", icon: "📝" },
+              { label: "Login", href: "/login", icon: "🔐" },
+              { label: "Challenges", href: "/challenges", icon: "🎯" },
             ].map((link, idx) => (
               <Link key={idx} href={link.href}>
                 <div className="text-center p-4 bg-green-950/20 border border-green-500/30 rounded hover:border-green-500 hover:bg-green-950/40 transition-all cursor-pointer group">
                   <div className="text-2xl mb-2 group-hover:scale-110 transition-transform">
                     {link.icon}
                   </div>
-                  <div className="text-green-400 text-sm font-bold">{link.label}</div>
+                  <div className="text-green-400 text-sm font-bold">
+                    {link.label}
+                  </div>
                 </div>
               </Link>
             ))}
@@ -307,8 +352,12 @@ export default function NotFound() {
           <div className="inline-flex items-center gap-3 px-6 py-3 bg-red-950/30 border border-red-500/30 rounded backdrop-blur-sm">
             <AlertTriangle className="w-5 h-5 text-red-400" />
             <div className="text-left">
-              <div className="text-red-400 font-bold text-sm">HTTP Error 404</div>
-              <div className="text-red-600 text-xs">Page Not Found • Resource Does Not Exist</div>
+              <div className="text-red-400 font-bold text-sm">
+                HTTP Error 404
+              </div>
+              <div className="text-red-600 text-xs">
+                Page Not Found • Resource Does Not Exist
+              </div>
             </div>
           </div>
         </div>
@@ -316,28 +365,50 @@ export default function NotFound() {
         {/* Footer */}
         <div className="mt-8 text-center text-xs text-green-700 space-y-1">
           <p>If this error persists, contact us at ctf@hvpm.edu.in</p>
-          <p className="text-green-800">H.V.P.M. College of Engineering • OSINT CTF 2025</p>
+          <p className="text-green-800">
+            H.V.P.M. College of Engineering • OSINT CTF 2025
+          </p>
         </div>
       </div>
 
       <style jsx>{`
         @keyframes gridScroll {
-          0% { transform: translateY(0); }
-          100% { transform: translateY(40px); }
+          0% {
+            transform: translateY(0);
+          }
+          100% {
+            transform: translateY(40px);
+          }
         }
 
         @keyframes glitchSkew {
-          0% { transform: translate(-3px, 3px) skew(0deg); }
-          10% { transform: translate(-3px, 3px) skew(-2deg); }
-          20% { transform: translate(-3px, 3px) skew(2deg); }
-          30% { transform: translate(-3px, 3px) skew(0deg); }
-          100% { transform: translate(-3px, 3px) skew(0deg); }
+          0% {
+            transform: translate(-3px, 3px) skew(0deg);
+          }
+          10% {
+            transform: translate(-3px, 3px) skew(-2deg);
+          }
+          20% {
+            transform: translate(-3px, 3px) skew(2deg);
+          }
+          30% {
+            transform: translate(-3px, 3px) skew(0deg);
+          }
+          100% {
+            transform: translate(-3px, 3px) skew(0deg);
+          }
         }
 
         @keyframes gradient {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
+          0% {
+            background-position: 0% 50%;
+          }
+          50% {
+            background-position: 100% 50%;
+          }
+          100% {
+            background-position: 0% 50%;
+          }
         }
 
         .animate-gradient {
