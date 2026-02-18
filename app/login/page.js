@@ -1,6 +1,4 @@
 "use client";
-export const dynamic = "force-dynamic";
-
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -36,6 +34,8 @@ async function loginUser(data) {
 
   return result;
 }
+
+export const dynamic = "force-dynamic";
 
 export default function LoginPage() {
   const router = useRouter();
