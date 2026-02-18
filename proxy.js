@@ -22,7 +22,7 @@ export async function proxy(req) {
 
   // 🔁 If logged in → prevent visiting login/register
   if (isLoggedIn && isPublic && pathname !== "/") {
-    return NextResponse.redirect(new URL("/game", req.url));
+    return NextResponse.redirect(new URL("/", req.url));
   }
 
   return NextResponse.next();
