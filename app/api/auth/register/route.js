@@ -41,7 +41,7 @@ export async function POST(request) {
       phone,
       playerType: playerType || "single",
       teamName: teamName || "",
-    }).select("-password");
+    });
 
     if (!user) {
       return NextResponse.json(
