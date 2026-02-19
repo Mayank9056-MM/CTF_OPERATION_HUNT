@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import User from "@/models/user.models";
 import connectDB from "@/lib/db";
+import { sendWelcomeEmail } from "@/lib/sendEmail";
 
 export async function POST(request) {
   try {
@@ -52,24 +53,18 @@ export async function POST(request) {
 
     // Send registration email
     try {
-      const emailResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_WEBSITE_URL || "http://localhost:3000"}/api/send`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            firstName: fullName.split(" ")[0],
-            username,
-            email,
-            playerType,
-            teamName,
-          }),
-        },
-      );
+      const websiteUrl =
+        process.env.NEXT_PUBLIC_WEBSITE_URL || "http://localhost:3000";
 
-      if (!emailResponse.ok) {
-        console.error("Failed to send registration email");
-      }
+      await sendWelcomeEmail(
+        email,
+        fullName.split(" ")[0],
+        username,
+        email,
+        playerType,
+        teamName,
+        websiteUrl,
+      );
     } catch (emailError) {
       console.error("Email sending error:", emailError);
     }
