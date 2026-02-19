@@ -50,8 +50,37 @@ export async function POST(request) {
       );
     }
 
+    // Send registration email
+    try {
+      const emailResponse = await fetch(
+        `${process.env.NEXT_PUBLIC_WEBSITE_URL || "http://localhost:3000"}/api/send`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            firstName: fullName.split(" ")[0],
+            username,
+            email,
+            playerType,
+            teamName,
+          }),
+        },
+      );
+
+      if (!emailResponse.ok) {
+        console.error("Failed to send registration email");
+      }
+    } catch (emailError) {
+      console.error("Email sending error:", emailError);
+    }
+
     return NextResponse.json(
-      { success: true, message: "User created successfully", user },
+      {
+        success: true,
+        message:
+          "User created successfully. Check your email for confirmation.",
+        user,
+      },
       { status: 201 },
     );
   } catch (error) {
