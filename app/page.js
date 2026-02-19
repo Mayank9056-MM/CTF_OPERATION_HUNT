@@ -190,11 +190,11 @@ export default function WaitingPage() {
         }}
       />
 
-      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center p-6">
+      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center p-6 py-12">
         {/* Header */}
-        <div className="text-center mb-8 space-y-6">
+        <div className="text-center mb-12 space-y-8 w-full max-w-4xl">
           {/* Status badge */}
-          <div className="inline-flex items-center gap-2 px-6 py-3 bg-green-950/50 border-2 border-green-500/50 rounded-full backdrop-blur-sm mb-4">
+          <div className="inline-flex items-center gap-2 px-6 py-3 bg-green-950/50 border-2 border-green-500/50 rounded-full backdrop-blur-sm">
             <CheckCircle2 className="w-5 h-5 text-green-400 animate-pulse" />
             <span className="text-green-400 font-bold tracking-wider">
               REGISTERED • VERIFIED
@@ -202,7 +202,7 @@ export default function WaitingPage() {
           </div>
 
           {/* Main glitch title */}
-          <h1 className="text-5xl md:text-7xl font-bold relative inline-block mb-4">
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold relative inline-block">
             <span className="relative z-10 text-green-400">{glitchText}</span>
             <span className="absolute inset-0 text-orange-500 opacity-60 blur-md animate-pulse">
               {glitchText}
@@ -219,11 +219,11 @@ export default function WaitingPage() {
           </h1>
 
           {/* Subtitle */}
-          <div className="space-y-2">
-            <h2 className="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-orange-400 to-green-400 animate-gradient">
+          <div className="space-y-3 mt-6">
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-orange-400 to-green-400 animate-gradient">
               OSINT CTF 2025
             </h2>
-            <p className="text-orange-400 tracking-[0.3em] text-sm">
+            <p className="text-orange-400 tracking-[0.3em] text-sm md:text-base">
               THE OSAMA BIN LADEN HUNT
             </p>
           </div>
