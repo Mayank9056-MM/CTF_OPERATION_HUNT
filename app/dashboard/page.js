@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +29,6 @@ import { useLogout } from "@/hooks/useLogout";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [scanlinePosition, setScanlinePosition] = useState(0);
   const [glitchText, setGlitchText] = useState("DASHBOARD");
@@ -42,8 +40,8 @@ export default function DashboardPage() {
   });
 
   // Event date: February 26, 2025, 9:00 AM IST
-  const eventDate = new Date("2025-02-26T09:00:00+05:30");
-  const eventEndDate = new Date("2025-02-28T09:00:00+05:30");
+  const eventDate = new Date("2026-02-26T09:00:00+05:30");
+  const eventEndDate = new Date("2026-02-28T09:00:00+05:30");
 
   // Fetch dashboard data
   const { data: dashboardData, isLoading } = useDashboard();
