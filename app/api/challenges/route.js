@@ -1,8 +1,9 @@
 import connectDB from "@/lib/db";
+import { getUserFromToken } from "@/lib/getUserFromToken";
 import Challenge from "@/models/challenge.models";
 import { NextResponse } from "next/server";
 
-export async function GET() {
+export async function GET(req) {
   try {
     //  Get logged-in user
     const user = await getUserFromToken(req);
@@ -20,6 +21,8 @@ export async function GET() {
     })
       .select("-flagHash")
       .sort({ order: 1 });
+
+      console.log("challenges data",challenges)
 
     return NextResponse.json({
       success: true,
