@@ -5,30 +5,32 @@ const challengeSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: true,
+      required: [true, "Title is required"],
       trim: true,
     },
     description: {
       type: String,
-      required: true,
+      required: [true, "Description is required"],
     },
     category: {
       type: String,
-      required: true,
+      required: [true, "Category is required"],
       enum: ["SOCIAL_MEDIA", "FORENSICS", "WEB", "GEOINT", "CRYPTO", "MISC"],
+      default: "SOCIAL_MEDIA",
     },
     difficulty: {
       type: String,
-      required: true,
+      required: [true, "Difficulty is required"],
       enum: ["easy", "medium", "hard"],
+      default: "easy",
     },
     points: {
       type: Number,
-      required: true,
+      required: [true, "Points is required"],
     },
     flagHash: {
       type: String,
-      required: true,
+      required: [true, "Flag is required"],
     },
     hints: [
       {
