@@ -4,6 +4,15 @@ import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
+    //  Get logged-in user
+    const user = await getUserFromToken(req);
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 },
+      );
+    }
+
     await connectDB();
 
     const challenges = await Challenge.find({

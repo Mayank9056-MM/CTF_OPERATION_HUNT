@@ -4,6 +4,7 @@ import { getUserFromToken } from "@/lib/getUserFromToken";
 import User from "@/models/user.models";
 import Challenge from "@/models/challenge.models";
 import Submission from "@/models/submission.models";
+import connectDB from "@/lib/db";
 
 export async function POST(req) {
   try {
