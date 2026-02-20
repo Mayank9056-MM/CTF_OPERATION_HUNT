@@ -22,8 +22,6 @@ export async function GET(req) {
       .select("-flagHash")
       .sort({ order: 1 });
 
-      console.log("challenges data",challenges)
-
     return NextResponse.json({
       success: true,
       challenges,

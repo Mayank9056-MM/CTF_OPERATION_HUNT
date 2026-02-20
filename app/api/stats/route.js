@@ -38,14 +38,6 @@ export async function GET(request) {
     const rank =
       allUsers.findIndex((u) => u._id.toString() === user._id.toString()) + 1;
 
-      console.log("stats data",{
-        success: true,
-        score: user.score || 0,
-        solvedCount,
-        totalChallenges,
-        rank: rank || null,
-      });
-
     return NextResponse.json({
       success: true,
       score: user.score || 0,
