@@ -9,7 +9,7 @@ export const useStats = () => {
   });
 
   return {
-    user: query.data,
+    data: query.data,
     isLoading: query.isLoading,
     isError: query.isError,
   };

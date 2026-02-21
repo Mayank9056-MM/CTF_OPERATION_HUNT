@@ -18,47 +18,20 @@ import {
   Loader2,
   AlertCircle,
 } from "lucide-react";
+import { useSubmit } from "@/hooks/useSubmit";
 
 // Submit flag API
-const submitFlag = async ({ challengeId, flag }) => {
-  const token = localStorage.getItem("token");
-  const res = await fetch("/api/submit", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ challengeId, flag }),
-  });
-
-  const data = await res.json();
-
-  if (!res.ok || !data.success) {
-    throw new Error(data.message || "Submission failed");
-  }
-
-  return data;
-};
 
 export default function ChallengeModal({ challenge, isOpen, onClose }) {
   const queryClient = useQueryClient();
   const [flagInput, setFlagInput] = useState("");
 
-  const submitMutation = useMutation({
-    mutationFn: submitFlag,
-    onSuccess: (data) => {
-      // Invalidate queries to refresh data
-      queryClient.invalidateQueries(["challenges"]);
-      queryClient.invalidateQueries(["user-stats"]);
-      queryClient.invalidateQueries(["leaderboard"]);
+  const submitMutation = useSubmit(() => {
+    setFlagInput("");
 
-      setFlagInput("");
-
-      // Close modal after 2 seconds
-      setTimeout(() => {
-        onClose();
-      }, 2000);
-    },
+    setTimeout(() => {
+      onClose();
+    }, 2000);
   });
 
   const handleSubmit = (e) => {

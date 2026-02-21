@@ -26,6 +26,7 @@ import {
 import { useDashboard } from "@/hooks/useDashboard";
 import { useLeaderBoard } from "@/hooks/useLeaderBoard";
 import { useLogout } from "@/hooks/useLogout";
+import { EVENT_DATE, EVENT_END } from "@/constants";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -40,8 +41,8 @@ export default function DashboardPage() {
   });
 
   // Event date: February 26, 2025, 9:00 AM IST
-  const eventDate = new Date("2026-02-26T09:00:00+05:30");
-  const eventEndDate = new Date("2026-02-28T09:00:00+05:30");
+  const eventDate = new Date(EVENT_DATE);
+  const eventEndDate = new Date(EVENT_END);
 
   // Fetch dashboard data
   const { data: dashboardData, isLoading } = useDashboard();

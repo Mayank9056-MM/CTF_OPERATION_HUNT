@@ -1,0 +1,2 @@
+export const EVENT_DATE = "2026-02-26T09:00:00+05:30";
+export const EVENT_END = "2026-02-26T12:00:00+05:30";

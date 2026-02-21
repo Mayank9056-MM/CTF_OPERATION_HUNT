@@ -1,17 +1,18 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Card } from '@/components/ui/card';
-import { Trophy, CheckCircle2, TrendingUp, Clock } from 'lucide-react';
+import React from "react";
+import { Card } from "@/components/ui/card";
+import { Trophy, CheckCircle2, TrendingUp, Clock } from "lucide-react";
+import { EVENT_DATE } from "@/constants";
 
 export default function StatsBar({ stats, challengesCount }) {
   const solvedCount = stats?.solvedCount || 0;
   const totalChallenges = challengesCount || stats?.totalChallenges || 0;
   const score = stats?.score || 0;
-  const rank = stats?.rank || '—';
+  const rank = stats?.rank || "—";
 
   // Calculate time remaining (example - adjust based on your event)
-  const eventEnd = new Date('2025-02-28T09:00:00+05:30');
+  const eventEnd = new Date(EVENT_DATE);
   const now = new Date();
   const timeLeft = eventEnd.getTime() - now.getTime();
   const hoursLeft = Math.floor(timeLeft / (1000 * 60 * 60));
@@ -20,45 +21,47 @@ export default function StatsBar({ stats, challengesCount }) {
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
       {[
         {
-          label: 'SOLVED',
+          label: "SOLVED",
           value: `${solvedCount}/${totalChallenges}`,
           icon: CheckCircle2,
-          color: 'green',
+          color: "green",
         },
         {
-          label: 'POINTS',
+          label: "POINTS",
           value: score,
           icon: Trophy,
-          color: 'orange',
+          color: "orange",
         },
         {
-          label: 'RANK',
+          label: "RANK",
           value: `#${rank}`,
           icon: TrendingUp,
-          color: 'green',
+          color: "green",
         },
         {
-          label: 'TIME LEFT',
-          value: hoursLeft > 0 ? `${hoursLeft}h` : 'Ended',
+          label: "TIME LEFT",
+          value: hoursLeft > 0 ? `${hoursLeft}h` : "Ended",
           icon: Clock,
-          color: 'orange',
+          color: "orange",
         },
       ].map((stat, idx) => (
         <Card
           key={idx}
           className={`border-2 ${
-            stat.color === 'green' ? 'border-green-500/40' : 'border-orange-500/40'
+            stat.color === "green"
+              ? "border-green-500/40"
+              : "border-orange-500/40"
           } bg-black/80 backdrop-blur-sm p-4`}
         >
           <div className="flex items-center justify-between mb-2">
             <stat.icon
               className={`w-5 h-5 ${
-                stat.color === 'green' ? 'text-green-400' : 'text-orange-400'
+                stat.color === "green" ? "text-green-400" : "text-orange-400"
               }`}
             />
             <span
               className={`text-2xl font-bold ${
-                stat.color === 'green' ? 'text-green-400' : 'text-orange-400'
+                stat.color === "green" ? "text-green-400" : "text-orange-400"
               }`}
             >
               {stat.value}
@@ -66,7 +69,7 @@ export default function StatsBar({ stats, challengesCount }) {
           </div>
           <div
             className={`text-xs tracking-wider ${
-              stat.color === 'green' ? 'text-green-600' : 'text-orange-600'
+              stat.color === "green" ? "text-green-600" : "text-orange-600"
             }`}
           >
             {stat.label}
