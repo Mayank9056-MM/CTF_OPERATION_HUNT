@@ -5,7 +5,7 @@ export async function proxy(req) {
   const token = req.cookies.get("token")?.value;
   const { pathname } = req.nextUrl;
 
-  const publicRoutes = ["/login", "/register"];
+  const publicRoutes = ["/login", "/register", "/"];
 
   const isPublic = publicRoutes.includes(pathname);
 
@@ -21,8 +21,8 @@ export async function proxy(req) {
   }
 
   // 🔁 If logged in → prevent visiting login/register
-  if (isLoggedIn && isPublic && pathname !== "/") {
-    return NextResponse.redirect(new URL("/", req.url));
+  if (isLoggedIn && isPublic && pathname !== "/dashboard") {
+    return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
   return NextResponse.next();
