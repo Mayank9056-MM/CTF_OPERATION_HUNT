@@ -5,6 +5,7 @@ import User from "@/models/user.models";
 import Challenge from "@/models/challenge.models";
 import Submission from "@/models/submission.models";
 import connectDB from "@/lib/db";
+import { getEventStatus } from "@/lib/getEventStatus";
 
 export async function POST(req) {
   try {
@@ -16,6 +17,18 @@ export async function POST(req) {
       return NextResponse.json(
         { success: false, message: "Unauthorized" },
         { status: 401 },
+      );
+    }
+
+    const status = await getEventStatus();
+
+    if (status !== "LIVE") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Event not live",
+        },
+        { status: 403 },
       );
     }
 

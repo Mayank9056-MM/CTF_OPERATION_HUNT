@@ -47,3 +47,7 @@
   ]
 }
 ```
+
+need to seen like section a,b,c
+in section a 2 task and 2 question can solve any one ,
+but in section c i want it to go through section wise like user first complete then user two line wise for only section c and for one question i want to use lockup system like 3 attempt only if all fail then lock for 3 hour

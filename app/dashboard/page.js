@@ -26,8 +26,8 @@ import {
 import { useDashboard } from "@/hooks/useDashboard";
 import { useLeaderBoard } from "@/hooks/useLeaderBoard";
 import { useLogout } from "@/hooks/useLogout";
-import { EVENT_DATE, EVENT_END } from "@/constants";
 import { useStats } from "@/hooks/useStats";
+import { useEventStatus } from "@/hooks/useEventStatus";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -41,22 +41,16 @@ export default function DashboardPage() {
     seconds: 0,
   });
 
-  // Event date: February 26, 2025, 9:00 AM IST
-  const eventDate = new Date(EVENT_DATE);
-  const eventEndDate = new Date(EVENT_END);
-
   // Fetch dashboard data
   const { data: dashboardData, isLoading } = useDashboard();
 
   const { data: statsData } = useStats();
 
-  useEffect(() => {
-    console.log(statsData, "statsData");
-  }, [statsData]);
+  const { data: eventData, isLoading: loadingEvent } = useEventStatus();
 
   useEffect(() => {
-    console.log(dashboardData);
-  }, [dashboardData]);
+    console.log("evnet data", eventData);
+  }, [eventData]);
 
   // Fetch leaderboard preview
   const { data: leaderboardData } = useLeaderBoard();
@@ -66,20 +60,21 @@ export default function DashboardPage() {
 
   // Calculate time to event start/end
   useEffect(() => {
+    if (!eventData?.event?.startTime || !eventData?.event?.endTime) return;
+
+    const start = new Date(eventData?.event.startTime).getTime();
+    const end = new Date(eventData?.event.endTime).getTime();
+
     const calculateTime = () => {
-      const now = new Date().getTime();
-      const eventStart = eventDate.getTime();
-      const eventEnd = eventEndDate.getTime();
+      const now = Date.now();
 
       let distance;
-      if (now < eventStart) {
-        // Event hasn't started
-        distance = eventStart - now;
-      } else if (now >= eventStart && now < eventEnd) {
-        // Event is ongoing
-        distance = eventEnd - now;
+
+      if (now < start) {
+        distance = start - now;
+      } else if (now >= start && now < end) {
+        distance = end - now;
       } else {
-        // Event ended
         distance = 0;
       }
 
@@ -100,7 +95,7 @@ export default function DashboardPage() {
     calculateTime();
     const interval = setInterval(calculateTime, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [eventData]);
 
   // Glitch effect
   useEffect(() => {
@@ -150,8 +145,8 @@ export default function DashboardPage() {
   const stats = statsData;
   const leaderboard = leaderboardData?.leaderboard || [];
 
-  const isEventStarted = new Date().getTime() >= eventDate.getTime();
-  const isEventEnded = new Date().getTime() >= eventEndDate.getTime();
+  const isEventStarted = eventData?.status === "LIVE";
+  const isEventEnded = eventData?.status === "ENDED";
 
   const getRankIcon = (rank) => {
     switch (rank) {
@@ -165,6 +160,14 @@ export default function DashboardPage() {
         return <TrendingUp className="w-5 h-5 text-green-400" />;
     }
   };
+
+  if (isLoading || loadingEvent) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <Loader2 className="w-12 h-12 text-green-400 animate-spin" />
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -300,7 +303,7 @@ export default function DashboardPage() {
                   {isEventEnded
                     ? "EVENT ENDED"
                     : isEventStarted
-                      ? "TIME REMAINING"
+                      ? "EVENT STARTS REMAINING TIME"
                       : "EVENT STARTS IN"}
                 </h2>
               </div>

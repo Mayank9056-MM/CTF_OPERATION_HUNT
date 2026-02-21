@@ -10,21 +10,32 @@ import GameHeader from "@/components/game/GameHeader";
 import { useChallenge } from "@/hooks/useChallenge";
 import { useLeaderBoard } from "@/hooks/useLeaderBoard";
 import { useStats } from "@/hooks/useStats";
-
-// API Functions
+import { useRouter } from "next/navigation";
+import { useEventStatus } from "@/hooks/useEventStatus";
+import { toast } from "sonner";
 
 export default function GamePage() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [scanlinePosition, setScanlinePosition] = useState(0);
   const [activeTab, setActiveTab] = useState("challenges");
 
+  const router = useRouter();
   // Fetch data
   const { data: challenges, isLoading: loadingChallenges } = useChallenge();
 
   const { data: leaderboardData, isLoading: loadingLeaderboard } =
     useLeaderBoard();
 
-  const { data: stats } = useStats();
+  const { data: stats, isLoading: loadingStats } = useStats();
+
+  const { data: eventData, isLoading: loadingEvent } = useEventStatus();
+
+  useEffect(() => {
+    if (!loadingEvent && eventData.status !== "LIVE") {
+      router.replace("/dashboard");
+      toast.info("Event not live!");
+    }
+  }, [eventData, loadingEvent]);
 
   // Scanline animation
   useEffect(() => {
@@ -41,6 +52,14 @@ export default function GamePage() {
       y: (e.clientY / window.innerHeight - 0.5) * 20,
     });
   };
+
+  if (loadingStats || loadingEvent || loadingLeaderboard) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <Loader2 className="w-12 h-12 text-green-400 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div

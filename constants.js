@@ -1,2 +1,0 @@
-export const EVENT_DATE = "2026-02-21T09:00:00+05:30";
-export const EVENT_END = "2026-02-21T18:00:00+05:30";
