@@ -11,6 +11,7 @@ export async function GET(request) {
 
     // Get logged-in user
     const user = await getUserFromToken(request);
+
     if (!user) {
       return NextResponse.json(
         { success: false, message: "Unauthorized" },
@@ -29,6 +30,16 @@ export async function GET(request) {
 
     const solvedCount = solvedSubmissions.length;
 
+    // Get user's submissions
+    const submissions = await Submission.find({ userId: user._id });
+    const totalAttempts = submissions.length;
+    const correctFlags = submissions.filter((s) => s.isCorrect === true).length;
+    const wrongFlags = totalAttempts - correctFlags;
+
+    // Calculate accuracy
+    const accuracy =
+      totalAttempts > 0 ? Math.round((correctFlags / totalAttempts) * 100) : 0;
+
     // Get user's rank
     const allUsers = await User.find({ score: { $gt: 0 } })
       .sort({ score: -1, updatedAt: 1 })
@@ -38,12 +49,26 @@ export async function GET(request) {
     const rank =
       allUsers.findIndex((u) => u._id.toString() === user._id.toString()) + 1;
 
+    const totalPlayers = allUsers.length;
+
+    // Format last active
+    const lastActive = user.lastActive
+      ? new Date(user.lastActive).toLocaleDateString()
+      : "Just now";
+
     return NextResponse.json({
       success: true,
       score: user.score || 0,
       solvedCount,
+
       totalChallenges,
       rank: rank || null,
+      totalPlayers,
+      accuracy,
+      totalAttempts,
+      correctFlags,
+      wrongFlags,
+      lastActive,
     });
   } catch (error) {
     console.error("Stats error:", error);

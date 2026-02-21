@@ -27,6 +27,7 @@ import { useDashboard } from "@/hooks/useDashboard";
 import { useLeaderBoard } from "@/hooks/useLeaderBoard";
 import { useLogout } from "@/hooks/useLogout";
 import { EVENT_DATE, EVENT_END } from "@/constants";
+import { useStats } from "@/hooks/useStats";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -46,6 +47,16 @@ export default function DashboardPage() {
 
   // Fetch dashboard data
   const { data: dashboardData, isLoading } = useDashboard();
+
+  const { data: statsData } = useStats();
+
+  useEffect(() => {
+    console.log(statsData, "statsData");
+  }, [statsData]);
+
+  useEffect(() => {
+    console.log(dashboardData);
+  }, [dashboardData]);
 
   // Fetch leaderboard preview
   const { data: leaderboardData } = useLeaderBoard();
@@ -136,7 +147,7 @@ export default function DashboardPage() {
   };
 
   const user = dashboardData?.user;
-  const stats = dashboardData?.stats;
+  const stats = statsData;
   const leaderboard = leaderboardData?.leaderboard || [];
 
   const isEventStarted = new Date().getTime() >= eventDate.getTime();
