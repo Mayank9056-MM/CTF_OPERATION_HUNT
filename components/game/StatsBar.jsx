@@ -3,7 +3,7 @@
 import React from "react";
 import { Card } from "@/components/ui/card";
 import { Trophy, CheckCircle2, TrendingUp, Clock } from "lucide-react";
-import { EVENT_DATE } from "@/constants";
+import { useEventStatus } from "@/hooks/useEventStatus";
 
 export default function StatsBar({ stats, challengesCount }) {
   const solvedCount = stats?.solvedCount || 0;
@@ -11,8 +11,10 @@ export default function StatsBar({ stats, challengesCount }) {
   const score = stats?.score || 0;
   const rank = stats?.rank || "—";
 
+  const { data: eventData, isLoading: eventLoading } = useEventStatus();
+
   // Calculate time remaining (example - adjust based on your event)
-  const eventEnd = new Date(EVENT_DATE);
+  const eventEnd = new Date(eventData?.event?.endTime);
   const now = new Date();
   const timeLeft = eventEnd.getTime() - now.getTime();
   const hoursLeft = Math.floor(timeLeft / (1000 * 60 * 60));
