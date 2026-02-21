@@ -4,10 +4,20 @@ import Submission from "@/models/submission.models";
 import { NextResponse } from "next/server";
 import User from "@/models/user.models";
 import { getUserFromToken } from "@/lib/getUserFromToken";
+import { getEventStatus } from "@/lib/getEventStatus";
 
 export async function GET(request) {
   try {
     await connectDB();
+
+    const status = await getEventStatus();
+
+    if (status !== "LIVE") {
+      return NextResponse.json(
+        { success: false, message: "Event not live" },
+        { status: 403 },
+      );
+    }
 
     // Get logged-in user
     const user = await getUserFromToken(request);

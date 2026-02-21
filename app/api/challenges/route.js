@@ -1,10 +1,21 @@
 import connectDB from "@/lib/db";
+import { getEventStatus } from "@/lib/getEventStatus";
 import { getUserFromToken } from "@/lib/getUserFromToken";
 import Challenge from "@/models/challenge.models";
 import { NextResponse } from "next/server";
 
 export async function GET(req) {
   try {
+    await connectDB();
+    
+    const status = await getEventStatus();
+
+    if (status !== "LIVE") {
+      return NextResponse.json(
+        { success: false, message: "Event not live" },
+        { status: 403 },
+      );
+    }
     //  Get logged-in user
     const user = await getUserFromToken(req);
     if (!user) {
@@ -13,8 +24,6 @@ export async function GET(req) {
         { status: 401 },
       );
     }
-
-    await connectDB();
 
     const challenges = await Challenge.find({
       isActive: true,

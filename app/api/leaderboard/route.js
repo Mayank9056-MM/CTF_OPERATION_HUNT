@@ -3,10 +3,20 @@ import { NextResponse } from "next/server";
 import User from "@/models/user.models";
 import Submission from "@/models/submission.models";
 import { getUserFromToken } from "@/lib/getUserFromToken";
+import { getEventStatus } from "@/lib/getEventStatus";
 
 export async function GET(req) {
   try {
     await connectDB();
+
+    const status = await getEventStatus();
+
+if (status !== "LIVE") {
+  return NextResponse.json(
+    { success: false, message: "Event not live" },
+    { status: 403 }
+  );
+}
 
     const user = await getUserFromToken(req);
 

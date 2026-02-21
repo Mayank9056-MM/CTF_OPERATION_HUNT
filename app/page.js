@@ -1,10 +1,9 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   Clock,
   Target,
@@ -20,8 +19,9 @@ import {
   MapPin,
   Calendar,
   ArrowRight,
-} from 'lucide-react';
-import { EVENT_DATE } from '@/constants';
+  Loader2,
+} from "lucide-react";
+import { useEventStatus } from "@/hooks/useEventStatus";
 
 export default function LandingPage() {
   const [timeLeft, setTimeLeft] = useState({
@@ -32,11 +32,13 @@ export default function LandingPage() {
   });
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [scanlinePosition, setScanlinePosition] = useState(0);
-  const [glitchText, setGlitchText] = useState('OSINT CTF');
+  const [glitchText, setGlitchText] = useState("OSINT CTF");
   const [mounted, setMounted] = useState(false);
 
+  const { data: eventData, isLoading: eventLoading } = useEventStatus();
+
   // Event date: February 26, 2026, 9:00 AM IST
-  const eventDate = new Date(EVENT_DATE);
+  const eventDate = new Date(eventData?.event?.startTime);
 
   // Calculate time remaining
   useEffect(() => {
@@ -49,7 +51,9 @@ export default function LandingPage() {
       if (distance > 0) {
         setTimeLeft({
           days: Math.floor(distance / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+          hours: Math.floor(
+            (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+          ),
           minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
           seconds: Math.floor((distance % (1000 * 60)) / 1000),
         });
@@ -66,13 +70,27 @@ export default function LandingPage() {
   // Glitch effect
   useEffect(() => {
     const glitchInterval = setInterval(() => {
-      const glitchChars = ['O', 'S', 'I', 'N', 'T', '@', '#', '$', '0', '5', '1', 'N', '7'];
+      const glitchChars = [
+        "O",
+        "S",
+        "I",
+        "N",
+        "T",
+        "@",
+        "#",
+        "$",
+        "0",
+        "5",
+        "1",
+        "N",
+        "7",
+      ];
       const randomGlitch = Array(8)
         .fill(0)
         .map(() => glitchChars[Math.floor(Math.random() * glitchChars.length)])
-        .join('');
+        .join("");
       setGlitchText(randomGlitch);
-      setTimeout(() => setGlitchText('OSINT CTF'), 100);
+      setTimeout(() => setGlitchText("OSINT CTF"), 100);
     }, 3000);
     return () => clearInterval(glitchInterval);
   }, []);
@@ -103,7 +121,7 @@ export default function LandingPage() {
 
   useEffect(() => {
     const glitchNumbers = setInterval(() => {
-      const keys = ['days', 'hours', 'minutes', 'seconds'];
+      const keys = ["days", "hours", "minutes", "seconds"];
       const randomKey = keys[Math.floor(Math.random() * keys.length)];
       setNumberGlitch({
         days: false,
@@ -113,7 +131,12 @@ export default function LandingPage() {
         [randomKey]: true,
       });
       setTimeout(() => {
-        setNumberGlitch({ days: false, hours: false, minutes: false, seconds: false });
+        setNumberGlitch({
+          days: false,
+          hours: false,
+          minutes: false,
+          seconds: false,
+        });
       }, 100);
     }, 2000);
     return () => clearInterval(glitchNumbers);
@@ -141,8 +164,8 @@ export default function LandingPage() {
               linear-gradient(rgba(34, 197, 94, 0.4) 1px, transparent 1px),
               linear-gradient(90deg, rgba(34, 197, 94, 0.4) 1px, transparent 1px)
             `,
-            backgroundSize: '40px 40px',
-            animation: 'gridScroll 20s linear infinite',
+            backgroundSize: "40px 40px",
+            animation: "gridScroll 20s linear infinite",
           }}
         />
       </div>
@@ -170,20 +193,22 @@ export default function LandingPage() {
             <div className="inline-flex items-center gap-2 px-6 py-3 bg-green-950/50 border-2 border-green-500/50 rounded-full backdrop-blur-sm">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
               <span className="text-green-400 font-bold tracking-wider text-sm">
-                {isEventStarted ? 'EVENT LIVE NOW' : 'REGISTRATION OPEN'}
+                {isEventStarted ? "EVENT LIVE NOW" : "REGISTRATION OPEN"}
               </span>
             </div>
 
             {/* Main Title */}
             <div className="space-y-6">
               <h1 className="text-6xl md:text-8xl lg:text-9xl font-bold relative inline-block">
-                <span className="relative z-10 text-green-400">{glitchText}</span>
+                <span className="relative z-10 text-green-400">
+                  {glitchText}
+                </span>
                 <span className="absolute inset-0 text-orange-500 opacity-60 blur-md animate-pulse">
                   {glitchText}
                 </span>
                 <span
                   className="absolute inset-0 text-red-500 opacity-40"
-                  style={{ transform: 'translate(-2px, 2px)' }}
+                  style={{ transform: "translate(-2px, 2px)" }}
                 >
                   {glitchText}
                 </span>
@@ -205,10 +230,10 @@ export default function LandingPage() {
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {[
-                    { label: 'DAYS', value: timeLeft.days, key: 'days' },
-                    { label: 'HOURS', value: timeLeft.hours, key: 'hours' },
-                    { label: 'MINS', value: timeLeft.minutes, key: 'minutes' },
-                    { label: 'SECS', value: timeLeft.seconds, key: 'seconds' },
+                    { label: "DAYS", value: timeLeft.days, key: "days" },
+                    { label: "HOURS", value: timeLeft.hours, key: "hours" },
+                    { label: "MINS", value: timeLeft.minutes, key: "minutes" },
+                    { label: "SECS", value: timeLeft.seconds, key: "seconds" },
                   ].map((item, idx) => (
                     <Card
                       key={idx}
@@ -218,12 +243,16 @@ export default function LandingPage() {
                       <div className="relative z-10">
                         <div
                           className={`text-5xl md:text-6xl font-bold mb-2 font-mono tabular-nums ${
-                            numberGlitch[item.key] ? 'text-red-500 blur-sm' : 'text-green-400'
+                            numberGlitch[item.key]
+                              ? "text-red-500 blur-sm"
+                              : "text-green-400"
                           } transition-all`}
                         >
-                          {String(item.value).padStart(2, '0')}
+                          {String(item.value).padStart(2, "0")}
                         </div>
-                        <div className="text-xs text-green-600 tracking-wider">{item.label}</div>
+                        <div className="text-xs text-green-600 tracking-wider">
+                          {item.label}
+                        </div>
                       </div>
                     </Card>
                   ))}
@@ -279,12 +308,14 @@ export default function LandingPage() {
                   OSINT Challenge
                 </h4>
                 <p className="text-green-300 leading-relaxed mb-4">
-                  Open Source Intelligence (OSINT) is the practice of collecting and analyzing
-                  publicly available information. In this CTF, you'll use these skills to track down
-                  clues, solve puzzles, and complete challenges.
+                  Open Source Intelligence (OSINT) is the practice of collecting
+                  and analyzing publicly available information. In this CTF,
+                  you'll use these skills to track down clues, solve puzzles,
+                  and complete challenges.
                 </p>
                 <p className="text-green-600 text-sm">
-                  No hacking required - just clever research and analytical thinking!
+                  No hacking required - just clever research and analytical
+                  thinking!
                 </p>
               </Card>
 
@@ -294,12 +325,14 @@ export default function LandingPage() {
                   The Mission
                 </h4>
                 <p className="text-orange-300 leading-relaxed mb-4">
-                  Track down one of history's most elusive targets using OSINT techniques. Analyze
-                  social media, metadata, web archives, and geographic data to solve 25+ challenges
-                  and climb the leaderboard.
+                  Track down one of history's most elusive targets using OSINT
+                  techniques. Analyze social media, metadata, web archives, and
+                  geographic data to solve 25+ challenges and climb the
+                  leaderboard.
                 </p>
                 <p className="text-orange-600 text-sm">
-                  Compete individually or as a team. Prizes and certificates await!
+                  Compete individually or as a team. Prizes and certificates
+                  await!
                 </p>
               </Card>
             </div>
@@ -317,50 +350,56 @@ export default function LandingPage() {
               {[
                 {
                   icon: Users,
-                  title: 'Social Media',
-                  description: 'Track digital footprints across platforms',
-                  color: 'green',
+                  title: "Social Media",
+                  description: "Track digital footprints across platforms",
+                  color: "green",
                 },
                 {
                   icon: Search,
-                  title: 'Forensics',
-                  description: 'Analyze metadata and hidden information',
-                  color: 'orange',
+                  title: "Forensics",
+                  description: "Analyze metadata and hidden information",
+                  color: "orange",
                 },
                 {
                   icon: Globe,
-                  title: 'Web Archives',
-                  description: 'Discover deleted or historical data',
-                  color: 'green',
+                  title: "Web Archives",
+                  description: "Discover deleted or historical data",
+                  color: "green",
                 },
                 {
                   icon: MapPin,
-                  title: 'GeoINT',
-                  description: 'Pinpoint locations from visual clues',
-                  color: 'orange',
+                  title: "GeoINT",
+                  description: "Pinpoint locations from visual clues",
+                  color: "orange",
                 },
               ].map((category, idx) => (
                 <Card
                   key={idx}
                   className={`border-2 ${
-                    category.color === 'green'
-                      ? 'border-green-500/40 bg-green-950/20'
-                      : 'border-orange-500/40 bg-orange-950/20'
+                    category.color === "green"
+                      ? "border-green-500/40 bg-green-950/20"
+                      : "border-orange-500/40 bg-orange-950/20"
                   } backdrop-blur-sm p-6 text-center hover:border-current transition-all group`}
                 >
                   <category.icon
                     className={`w-12 h-12 ${
-                      category.color === 'green' ? 'text-green-400' : 'text-orange-400'
+                      category.color === "green"
+                        ? "text-green-400"
+                        : "text-orange-400"
                     } mx-auto mb-4 group-hover:scale-110 transition-transform`}
                   />
                   <h4
                     className={`text-lg font-bold mb-2 ${
-                      category.color === 'green' ? 'text-green-400' : 'text-orange-400'
+                      category.color === "green"
+                        ? "text-green-400"
+                        : "text-orange-400"
                     }`}
                   >
                     {category.title}
                   </h4>
-                  <p className="text-green-300/80 text-sm">{category.description}</p>
+                  <p className="text-green-300/80 text-sm">
+                    {category.description}
+                  </p>
                 </Card>
               ))}
             </div>
@@ -378,14 +417,18 @@ export default function LandingPage() {
               <Card className="border-green-500/30 bg-black/60 backdrop-blur-sm p-8 text-center">
                 <Calendar className="w-12 h-12 text-green-400 mx-auto mb-4" />
                 <h4 className="text-green-400 text-sm mb-2">WHEN</h4>
-                <p className="text-2xl font-bold text-green-400 mb-1">Feb 26, 2026</p>
+                <p className="text-2xl font-bold text-green-400 mb-1">
+                  Feb 26, 2026
+                </p>
                 <p className="text-green-600 text-sm">9:00 AM IST</p>
               </Card>
 
               <Card className="border-orange-500/30 bg-black/60 backdrop-blur-sm p-8 text-center">
                 <Clock className="w-12 h-12 text-orange-400 mx-auto mb-4" />
                 <h4 className="text-orange-400 text-sm mb-2">DURATION</h4>
-                <p className="text-2xl font-bold text-orange-400 mb-1">48 Hours</p>
+                <p className="text-2xl font-bold text-orange-400 mb-1">
+                  48 Hours
+                </p>
                 <p className="text-orange-600 text-sm">Non-stop competition</p>
               </Card>
 
@@ -404,7 +447,9 @@ export default function LandingPage() {
               <p className="text-center text-xl text-green-400 font-bold">
                 H.V.P.M. COLLEGE OF ENGINEERING
               </p>
-              <p className="text-center text-green-600">Amravati, Maharashtra, India</p>
+              <p className="text-center text-green-600">
+                Amravati, Maharashtra, India
+              </p>
             </Card>
           </div>
         </section>
@@ -421,10 +466,12 @@ export default function LandingPage() {
                 <div className="flex items-start gap-4">
                   <Shield className="w-6 h-6 text-green-400 flex-shrink-0 mt-1" />
                   <div>
-                    <h4 className="text-green-400 font-bold mb-2">Legal & Ethical</h4>
+                    <h4 className="text-green-400 font-bold mb-2">
+                      Legal & Ethical
+                    </h4>
                     <p className="text-green-300 text-sm">
-                      All techniques must be legal and ethical. Use only publicly available
-                      information.
+                      All techniques must be legal and ethical. Use only
+                      publicly available information.
                     </p>
                   </div>
                 </div>
@@ -434,10 +481,12 @@ export default function LandingPage() {
                 <div className="flex items-start gap-4">
                   <Zap className="w-6 h-6 text-orange-400 flex-shrink-0 mt-1" />
                   <div>
-                    <h4 className="text-orange-400 font-bold mb-2">Fair Play</h4>
+                    <h4 className="text-orange-400 font-bold mb-2">
+                      Fair Play
+                    </h4>
                     <p className="text-orange-300 text-sm">
-                      Compete individually or in teams. No sharing of flags or solutions between
-                      teams.
+                      Compete individually or in teams. No sharing of flags or
+                      solutions between teams.
                     </p>
                   </div>
                 </div>
@@ -447,10 +496,12 @@ export default function LandingPage() {
                 <div className="flex items-start gap-4">
                   <Target className="w-6 h-6 text-green-400 flex-shrink-0 mt-1" />
                   <div>
-                    <h4 className="text-green-400 font-bold mb-2">Flag Format</h4>
+                    <h4 className="text-green-400 font-bold mb-2">
+                      Flag Format
+                    </h4>
                     <p className="text-green-300 text-sm">
-                      All flags follow the format: CTF{'{'}...{'}'}. Submit flags through the
-                      platform interface.
+                      All flags follow the format: CTF{"{"}...{"}"}. Submit
+                      flags through the platform interface.
                     </p>
                   </div>
                 </div>
@@ -462,8 +513,8 @@ export default function LandingPage() {
                   <div>
                     <h4 className="text-orange-400 font-bold mb-2">Scoring</h4>
                     <p className="text-orange-300 text-sm">
-                      Points based on difficulty. Leaderboard updates in real-time. First to solve
-                      wins ties.
+                      Points based on difficulty. Leaderboard updates in
+                      real-time. First to solve wins ties.
                     </p>
                   </div>
                 </div>
@@ -521,10 +572,15 @@ export default function LandingPage() {
             <p className="text-green-400 font-bold text-lg">
               H.V.P.M. COLLEGE OF ENGINEERING
             </p>
-            <p className="text-green-600 text-sm">OSINT CTF 2025 • The Osama Bin Laden Hunt</p>
+            <p className="text-green-600 text-sm">
+              OSINT CTF 2025 • The Osama Bin Laden Hunt
+            </p>
             <p className="text-green-700 text-xs">
-              Questions? Contact us at{' '}
-              <a href="mailto:ctf@hvpm.edu.in" className="text-green-400 hover:text-green-300">
+              Questions? Contact us at{" "}
+              <a
+                href="mailto:ctf@hvpm.edu.in"
+                className="text-green-400 hover:text-green-300"
+              >
                 ctf@hvpm.edu.in
               </a>
             </p>
