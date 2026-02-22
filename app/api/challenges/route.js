@@ -30,7 +30,8 @@ export async function GET(req) {
     const challenges = await Challenge.find({
       isActive: true,
     })
-      .select("-flagHash")
+      .select("-flagHash -subQuestions.question.flagHash")
+      .populate("subQuestions")
       .sort({ section: 1, sectionOrder: 1 })
       .lean();
 
