@@ -42,7 +42,7 @@ const challengeSchema = new mongoose.Schema(
     },
     flagHash: {
       type: String,
-      required: [true, "Flag is required"],
+      default: null,
     },
     section: {
       type: String,
@@ -121,8 +121,8 @@ challengeSchema.pre("save", async function () {
 
   if (this.isModified("subQuestions")) {
     for (let sub of this.subQuestions) {
-      if (sub.flagHash && !sub.flagHash.startsWith("$2")) {
-        sub.flagHash = await bcrypt.hash(sub.flagHash, 10);
+      if (sub.question.flagHash && !sub.question.flagHash.startsWith("$2")) {
+        sub.question.flagHash = await bcrypt.hash(sub.question.flagHash, 10);
       }
     }
   }

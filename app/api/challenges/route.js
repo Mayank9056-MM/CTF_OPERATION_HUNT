@@ -30,41 +30,36 @@ export async function GET(req) {
     const challenges = await Challenge.find({
       isActive: true,
     })
-      .select("-flagHash")
+      .select("-flagHash -subQuestions.question.flagHash")
+      .populate("subQuestions")
       .sort({ section: 1, sectionOrder: 1 })
       .lean();
 
-    console.log("challenges", challenges);
 
     const progressList = await userProgress.find({
       userId: user._id,
     });
 
-    console.log("progressList", progressList);
 
     const progressMap = {};
     progressList.forEach((progress) => {
       progressMap[progress.challengeId.toString()] = progress;
     });
 
-    console.log("progressMap", progressMap);
 
     // get section A completion
     const sectionAIds = challenges
       .filter((c) => c.section === "A")
       .map((c) => c._id.toString());
 
-    console.log("sectionAIds", sectionAIds);
 
     const solvedSectionA = progressList.filter(
       (p) => p.isSolved && sectionAIds.includes(p.challengeId.toString()),
     ).length;
 
-    console.log("solvedSectionA", solvedSectionA);
 
     const sectionAComplete = solvedSectionA === sectionAIds.length;
 
-    console.log("sectionAComplete", sectionAComplete);
 
     // SECTION B COMPLETE
     const sectionBIds = challenges
@@ -114,7 +109,6 @@ export async function GET(req) {
       };
     });
 
-    console.log(formatted, "formatted");
     return NextResponse.json({
       challenges: formatted,
     });
