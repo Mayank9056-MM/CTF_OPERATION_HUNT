@@ -31,7 +31,8 @@ export async function GET(req) {
       isActive: true,
     })
       .select("-flagHash")
-      .sort({ section: 1, sectionOrder: 1 });
+      .sort({ section: 1, sectionOrder: 1 })
+      .lean();
 
     console.log("challenges", challenges);
 
@@ -61,40 +62,36 @@ export async function GET(req) {
 
     console.log("solvedSectionA", solvedSectionA);
 
-    const sectionComplete = solvedSectionA === sectionAIds.length;
+    const sectionAComplete = solvedSectionA === sectionAIds.length;
 
-    console.log("sectionComplete", sectionComplete);
+    console.log("sectionAComplete", sectionAComplete);
+
+    // SECTION B COMPLETE
+    const sectionBIds = challenges
+      .filter((c) => c.section === "B")
+      .map((c) => c._id.toString());
+
+    const solvedSectionB = progressList.filter(
+      (p) => p.isSolved && sectionBIds.includes(p.challengeId.toString()),
+    ).length;
+
+    const sectionBComplete = solvedSectionB === sectionBIds.length;
 
     const formatted = challenges.map((challenge) => {
       const p = progressMap[challenge._id.toString()];
-
-      console.log("p", p);
-
       let isUnlocked = true;
 
-      // section B unlocks after section A completion
-      if (challenge.section === "B" && !sectionComplete) {
+      // Section B unlock condition
+      if (challenge.section === "B" && !sectionAComplete) {
         isUnlocked = false;
       }
 
-      if (challenge.section === "C") {
-        const sectionBIds = challenges
-          .filter((c) => c.section === "B")
-          .map((c) => c._id.toString());
-
-        const solvedSectionB = progressList.filter(
-          (p) => p.isSolved && sectionBIds.includes(p.challengeId.toString()),
-        ).length;
-
-        const sectionBComplete = solvedSectionB === sectionBIds.length;
-
-        if (!sectionBComplete) {
-          isUnlocked = false;
-        }
+      // Section C unlock condition
+      if (challenge.section === "C" && !sectionBComplete) {
+        isUnlocked = false;
       }
 
-      // sequential unlock for section C
-
+      // Sequential unlock
       if (challenge.unlockType === "SEQUENTIAL") {
         const previous = challenges.find(
           (c) =>
@@ -111,7 +108,7 @@ export async function GET(req) {
       }
 
       return {
-        ...challenge.toObject(),
+        ...challenge,
         isSolved: p?.isSolved || false,
         isUnlocked,
       };

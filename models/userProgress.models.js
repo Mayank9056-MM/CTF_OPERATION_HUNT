@@ -14,7 +14,7 @@ const userProgressSchema = new mongoose.Schema(
     },
     isSolved: {
       type: Boolean,
-      required: [true, "isSolved is required"],
+      default: false,
     },
     solvedAt: {
       type: Date,

@@ -1,6 +1,18 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
+const subQuestionSchema = new mongoose.Schema({
+  question: {
+    title: String,
+    description: String,
+    flagHash: String,
+  },
+  order: {
+    type: Number,
+    required: true,
+  },
+});
+
 const challengeSchema = new mongoose.Schema(
   {
     title: {
@@ -46,17 +58,29 @@ const challengeSchema = new mongoose.Schema(
       enum: ["NORMAL", "SECTION_COMPLETE", "SEQUENTIAL"],
       default: "NORMAL",
     },
-    subQuestions: [
-      {
-        title: String,
-        description: String,
-        flagHash: String,
-      },
-    ],
-    // attemptLimit: {
-    //   type: Number,
-    //   default: 3,
-    // },
+    subQuestions: [subQuestionSchema],
+    // Image support
+    hasImage: {
+      type: Boolean,
+      default: false,
+    },
+    imageUrl: {
+      type: String,
+      default: null,
+    },
+    // PDF support (non-downloadable)
+    hasPdf: {
+      type: Boolean,
+      default: false,
+    },
+    pdfUrl: {
+      type: String,
+      default: null,
+    },
+    hasSubQuestions: {
+      type: Boolean,
+      default: false,
+    },
     hints: [
       {
         text: {
@@ -97,7 +121,7 @@ challengeSchema.pre("save", async function () {
 
   if (this.isModified("subQuestions")) {
     for (let sub of this.subQuestions) {
-      if (!sub.flagHash.startsWith("$2")) {
+      if (sub.flagHash && !sub.flagHash.startsWith("$2")) {
         sub.flagHash = await bcrypt.hash(sub.flagHash, 10);
       }
     }

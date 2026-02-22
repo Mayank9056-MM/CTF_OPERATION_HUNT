@@ -85,6 +85,78 @@ export async function POST(req) {
       });
     }
 
+    // -------- UNLOCK VALIDATION --------
+
+    const allChallenges = await Challenge.find({ isActive: true });
+
+    const progressList = await userProgress.find({
+      userId: user._id,
+    });
+
+    const progressMap = {};
+    progressList.forEach((p) => {
+      progressMap[p.challengeId.toString()] = p;
+    });
+
+    // SECTION A COMPLETE?
+    const sectionAIds = allChallenges
+      .filter((c) => c.section === "A")
+      .map((c) => c._id.toString());
+
+    const solvedSectionA = progressList.filter(
+      (p) => p.isSolved && sectionAIds.includes(p.challengeId.toString()),
+    ).length;
+
+    const sectionAComplete = solvedSectionA === sectionAIds.length;
+
+    // SECTION B COMPLETE?
+    const sectionBIds = allChallenges
+      .filter((c) => c.section === "B")
+      .map((c) => c._id.toString());
+
+    const solvedSectionB = progressList.filter(
+      (p) => p.isSolved && sectionBIds.includes(p.challengeId.toString()),
+    ).length;
+
+    const sectionBComplete = solvedSectionB === sectionBIds.length;
+
+    let isUnlocked = true;
+
+    // B locked until A complete
+    if (challenge.section === "B" && !sectionAComplete) {
+      isUnlocked = false;
+    }
+
+    // C locked until B complete
+    if (challenge.section === "C" && !sectionBComplete) {
+      isUnlocked = false;
+    }
+
+    // Sequential lock
+    if (challenge.unlockType === "SEQUENTIAL") {
+      const previous = allChallenges.find(
+        (c) =>
+          c.section === challenge.section &&
+          c.sectionOrder === challenge.sectionOrder - 1,
+      );
+
+      if (previous) {
+        const prevProgress = progressMap[previous._id.toString()];
+        if (!prevProgress?.isSolved) {
+          isUnlocked = false;
+        }
+      }
+    }
+
+    if (!isUnlocked) {
+      return NextResponse.json(
+        { success: false, message: "Challenge is locked" },
+        { status: 403 },
+      );
+    }
+
+    // -------- END UNLOCK VALIDATION --------
+
     // Compare flag
     const isCorrect = await bcrypt.compare(flag, challenge.flagHash);
 
@@ -98,9 +170,10 @@ export async function POST(req) {
 
     // incorrect flag
     if (!isCorrect) {
-      progress.attempts += 1;
-
-      await progress.save();
+      await userProgress.updateOne(
+        { _id: progress._id },
+        { $inc: { attempts: 1 } },
+      );
 
       return NextResponse.json({
         success: false,
@@ -111,7 +184,7 @@ export async function POST(req) {
     // correct flag
     progress.isSolved = true;
     progress.solvedAt = new Date();
-    progress.pointAwarded = challenge.points;
+    progress.pointsAwarded = challenge.points;
     progress.attempts = 0;
     progress.lockedUntil = null;
 
