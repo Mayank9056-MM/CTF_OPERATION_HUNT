@@ -32,6 +32,31 @@ const challengeSchema = new mongoose.Schema(
       type: String,
       required: [true, "Flag is required"],
     },
+    section: {
+      type: String,
+      enum: ["A", "B", "C"],
+      required: true,
+    },
+    sectionOrder: {
+      type: Number,
+      required: true,
+    },
+    unlockType: {
+      type: String,
+      enum: ["NORMAL", "SECTION_COMPLETE", "SEQUENTIAL"],
+      default: "NORMAL",
+    },
+    subQuestions: [
+      {
+        title: String,
+        description: String,
+        flagHash: String,
+      },
+    ],
+    // attemptLimit: {
+    //   type: Number,
+    //   default: 3,
+    // },
     hints: [
       {
         text: {
@@ -54,17 +79,9 @@ const challengeSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
-    order: {
-      type: Number,
-      default: 0,
-    },
     isActive: {
       type: Boolean,
       default: true,
-    },
-    isLocked: {
-      type: Boolean,
-      default: false,
     },
   },
   {
@@ -76,6 +93,14 @@ challengeSchema.pre("save", async function () {
   // hash flag
   if (this.isModified("flagHash")) {
     this.flagHash = await bcrypt.hash(this.flagHash, 10);
+  }
+
+  if (this.isModified("subQuestions")) {
+    for (let sub of this.subQuestions) {
+      if (!sub.flagHash.startsWith("$2")) {
+        sub.flagHash = await bcrypt.hash(sub.flagHash, 10);
+      }
+    }
   }
 });
 

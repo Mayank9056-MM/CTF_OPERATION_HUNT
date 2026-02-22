@@ -6,6 +6,7 @@ import Challenge from "@/models/challenge.models";
 import Submission from "@/models/submission.models";
 import connectDB from "@/lib/db";
 import { getEventStatus } from "@/lib/getEventStatus";
+import userProgress from "@/models/userProgress.models";
 
 export async function POST(req) {
   try {
@@ -51,14 +52,33 @@ export async function POST(req) {
       );
     }
 
-    // Check if already solved
-    const alreadySolved = await Submission.findOne({
+    // get or create progress
+
+    let progress = await userProgress.findOne({
       userId: user._id,
       challengeId,
-      isCorrect: true,
     });
 
-    if (alreadySolved) {
+    // new progress
+    if (!progress) {
+      progress = await userProgress.create({
+        userId: user._id,
+        challengeId,
+      });
+    }
+
+    if (!progress) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Something went wrong while creating user progress",
+        },
+        { status: 500 },
+      );
+    }
+
+    // Check if already solved
+    if (progress.isSolved) {
       return NextResponse.json({
         success: false,
         message: "Already solved",
@@ -68,7 +88,7 @@ export async function POST(req) {
     // Compare flag
     const isCorrect = await bcrypt.compare(flag, challenge.flagHash);
 
-    // Save submission
+    // Save submission history
     await Submission.create({
       userId: user._id,
       challengeId,
@@ -76,16 +96,31 @@ export async function POST(req) {
       isCorrect,
     });
 
+    // incorrect flag
     if (!isCorrect) {
+      progress.attempts += 1;
+
+      await progress.save();
+
       return NextResponse.json({
         success: false,
         message: "Incorrect flag",
       });
     }
 
+    // correct flag
+    progress.isSolved = true;
+    progress.solvedAt = new Date();
+    progress.pointAwarded = challenge.points;
+    progress.attempts = 0;
+    progress.lockedUntil = null;
+
+    await progress.save();
+
     // Update user score
     await User.findByIdAndUpdate(user._id, {
       $inc: { score: challenge.points },
+      $addToSet: { solvedChallenges: challenge._id },
     });
 
     // Update challenge solve count
