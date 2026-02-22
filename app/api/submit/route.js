@@ -157,8 +157,45 @@ export async function POST(req) {
 
     // -------- END UNLOCK VALIDATION --------
 
-    // Compare flag
-    const isCorrect = await bcrypt.compare(flag, challenge.flagHash);
+    let isCorrect = false;
+
+    if (challenge.subQuestions && challenge.subQuestions.length > 0) {
+
+      console.log("FLAG", flag);
+      
+      // split flag
+      const submittedFlags = flag.split("|");
+
+      console.log("SUBMITTED FLAGS", submittedFlags);
+
+      if (submittedFlags.length !== challenge.subQuestions.length) {
+        return NextResponse.json({
+          success: false,
+          message: "Incomplete answers",
+        });
+      }
+      let allCorrect = true;
+
+      for (let i = 0; i < challenge.subQuestions.length; i++) {
+        const sub = challenge.subQuestions[i];
+
+        const match = await bcrypt.compare(
+          submittedFlags[i].trim(),
+          sub.question.flagHash,
+        );
+
+        console.log("MATCH", match);
+
+        if (!match) {
+          allCorrect = false;
+          break;
+        }
+      }
+      isCorrect = allCorrect;
+    } else {
+      // Normal challenge
+      isCorrect = await bcrypt.compare(flag, challenge.flagHash);
+    }
 
     // Save submission history
     await Submission.create({

@@ -9,16 +9,23 @@ import ChallengeCard from './ChallengeCard';
 export default function ChallengeList({ challenges }) {
   const [expandedSection, setExpandedSection] = useState('A');
 
-  // Group challenges by section
-  const sectionA = challenges?.filter((c) => c.section === 'A') || [];
-  const sectionB = challenges?.filter((c) => c.section === 'B') || [];
-  const sectionC = challenges?.filter((c) => c.section === 'C') || [];
+  // Normalize each challenge so downstream components always have consistent shape.
+  const normalized = (challenges || []).map((c) => ({
+    ...c,
+    // Ensure subQuestions is always an array
+    subQuestions: Array.isArray(c.subQuestions) ? c.subQuestions : [],
+    // Derive hasSubQuestions from the actual populated array
+    hasSubQuestions: Array.isArray(c.subQuestions) && c.subQuestions.length > 0,
+    subQuestionsCount: Array.isArray(c.subQuestions) ? c.subQuestions.length : 0,
+  }));
 
-  // Check completion status
+  const sectionA = normalized.filter((c) => c.section === 'A');
+  const sectionB = normalized.filter((c) => c.section === 'B');
+  const sectionC = normalized.filter((c) => c.section === 'C');
+
   const sectionAComplete = sectionA.length > 0 && sectionA.every((c) => c.isSolved);
   const sectionBComplete = sectionB.length > 0 && sectionB.every((c) => c.isSolved);
-  
-  // Check unlock status
+
   const sectionBUnlocked = sectionA.some((c) => c.isUnlocked);
   const sectionCUnlocked = sectionAComplete && sectionBComplete;
 
@@ -69,7 +76,7 @@ export default function ChallengeList({ challenges }) {
     <div className="space-y-8">
       {sections.map((section) => {
         const progress = getSectionProgress(section.challenges);
-        
+
         return (
           <Card
             key={section.id}
@@ -88,10 +95,13 @@ export default function ChallengeList({ challenges }) {
               className={`p-6 cursor-pointer hover:bg-white/5 transition-all ${
                 !section.unlocked ? 'opacity-60' : ''
               }`}
-              onClick={() => section.unlocked && setExpandedSection(expandedSection === section.id ? null : section.id)}
+              onClick={() =>
+                section.unlocked &&
+                setExpandedSection(expandedSection === section.id ? null : section.id)
+              }
             >
               <div className="flex items-start justify-between gap-4">
-                {/* Left side - Title and Info */}
+                {/* Left side */}
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     <span className="text-3xl">{section.icon}</span>
@@ -153,7 +163,7 @@ export default function ChallengeList({ challenges }) {
                               ? 'bg-gradient-to-r from-green-600 to-green-400'
                               : section.color === 'orange'
                               ? 'bg-gradient-to-r from-orange-600 to-orange-400'
-                              : 'bg-gradient-to-r from-red-600 to-red-400'
+                              : 'bg-linear-to-r from-red-600 to-red-400'
                           }`}
                           style={{ width: `${progress.percentage}%` }}
                         />
@@ -162,7 +172,7 @@ export default function ChallengeList({ challenges }) {
                   )}
                 </div>
 
-                {/* Right side - Status and Badges */}
+                {/* Right side - Status Badges */}
                 <div className="flex flex-col items-end gap-2">
                   {!section.unlocked && (
                     <Badge variant="outline" className="border-gray-500 text-gray-400 px-4 py-2">
@@ -192,7 +202,7 @@ export default function ChallengeList({ challenges }) {
               {!section.unlocked && (
                 <div className="mt-4 p-4 bg-gray-950/50 border border-gray-500/30 rounded-lg ml-12">
                   <div className="flex items-start gap-3">
-                    <Lock className="w-5 h-5 text-gray-400 flex-shrink-0 mt-0.5" />
+                    <Lock className="w-5 h-5 text-gray-400 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-gray-400 text-sm font-semibold mb-1">
                         {section.id === 'B'
@@ -213,11 +223,9 @@ export default function ChallengeList({ challenges }) {
               {section.isSequential && section.unlocked && (
                 <div className="mt-4 p-4 bg-red-950/20 border border-red-500/30 rounded-lg ml-12">
                   <div className="flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                    <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-red-400 text-sm font-semibold mb-1">
-                        Sequential Mission Mode
-                      </p>
+                      <p className="text-red-400 text-sm font-semibold mb-1">Sequential Mission Mode</p>
                       <p className="text-red-600 text-xs">
                         Challenges must be completed in order. Each challenge unlocks the next.
                       </p>
@@ -257,7 +265,7 @@ export default function ChallengeList({ challenges }) {
         );
       })}
 
-      {/* Help Section */}
+      {/* How It Works */}
       <Card className="border-green-500/30 bg-black/60 backdrop-blur-sm p-6">
         <h4 className="text-lg font-bold text-green-400 mb-4">📖 HOW IT WORKS</h4>
         <div className="space-y-3 text-sm text-green-300">
@@ -279,7 +287,7 @@ export default function ChallengeList({ challenges }) {
             <span className="text-green-500 mt-0.5">3.</span>
             <p>
               Final Mission challenges must be solved{' '}
-              <strong className="text-red-400">sequentially</strong> - one after another
+              <strong className="text-red-400">sequentially</strong> — one after another
             </p>
           </div>
         </div>

@@ -1,51 +1,68 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, Lock, FileText, HelpCircle, List, ChevronRight } from 'lucide-react';
-import ChallengeModal from './ChallengeModal';
+import React, { useEffect, useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  CheckCircle2,
+  Lock,
+  FileText,
+  HelpCircle,
+  List,
+  ChevronRight,
+} from "lucide-react";
+import ChallengeModal from "./ChallengeModal";
 
-export default function ChallengeCard({ challenge, sectionColor = 'green', showOrder = false, orderNumber = 1, isSequential = false }) {
+export default function ChallengeCard({
+  challenge,
+  sectionColor = "green",
+  showOrder = false,
+  orderNumber = 1,
+  isSequential = false,
+}) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const getTypeIcon = (type) => {
-    return type === 'TASK' ? <FileText className="w-5 h-5" /> : <HelpCircle className="w-5 h-5" />;
+    return type === "TASK" ? (
+      <FileText className="w-5 h-5" />
+    ) : (
+      <HelpCircle className="w-5 h-5" />
+    );
   };
 
   const getTypeLabel = (type) => {
-    return type === 'TASK' ? 'Task' : 'Question';
+    return type === "TASK" ? "Task" : "Question";
   };
 
   const getColorClasses = (color) => {
     switch (color) {
-      case 'green':
+      case "green":
         return {
-          border: 'border-green-500',
-          bg: 'bg-green-950/50',
-          text: 'text-green-400',
-          hover: 'hover:border-green-400',
+          border: "border-green-500",
+          bg: "bg-green-950/50",
+          text: "text-green-400",
+          hover: "hover:border-green-400",
         };
-      case 'orange':
+      case "orange":
         return {
-          border: 'border-orange-500',
-          bg: 'bg-orange-950/50',
-          text: 'text-orange-400',
-          hover: 'hover:border-orange-400',
+          border: "border-orange-500",
+          bg: "bg-orange-950/50",
+          text: "text-orange-400",
+          hover: "hover:border-orange-400",
         };
-      case 'red':
+      case "red":
         return {
-          border: 'border-red-500',
-          bg: 'bg-red-950/50',
-          text: 'text-red-400',
-          hover: 'hover:border-red-400',
+          border: "border-red-500",
+          bg: "bg-red-950/50",
+          text: "text-red-400",
+          hover: "hover:border-red-400",
         };
       default:
         return {
-          border: 'border-green-500',
-          bg: 'bg-green-950/50',
-          text: 'text-green-400',
-          hover: 'hover:border-green-400',
+          border: "border-green-500",
+          bg: "bg-green-950/50",
+          text: "text-green-400",
+          hover: "hover:border-green-400",
         };
     }
   };
@@ -59,12 +76,14 @@ export default function ChallengeCard({ challenge, sectionColor = 'green', showO
       <Card
         className={`border-2 ${
           isSolved
-            ? 'border-green-500/50 bg-green-950/20'
+            ? "border-green-500/50 bg-green-950/20"
             : isLocked
-            ? 'border-gray-500/30 bg-gray-950/10'
-            : `${colors.border}/40 bg-black/60`
+              ? "border-gray-500/30 bg-gray-950/10"
+              : `${colors.border}/40 bg-black/60`
         } backdrop-blur-sm relative overflow-hidden group transition-all ${
-          isLocked ? 'cursor-not-allowed opacity-50' : `cursor-pointer ${colors.hover}`
+          isLocked
+            ? "cursor-not-allowed opacity-50"
+            : `cursor-pointer ${colors.hover}`
         }`}
         onClick={() => !isLocked && setIsModalOpen(true)}
       >
@@ -72,11 +91,11 @@ export default function ChallengeCard({ challenge, sectionColor = 'green', showO
         {!isLocked && !isSolved && (
           <div
             className={`absolute -inset-1 bg-gradient-to-br opacity-0 group-hover:opacity-20 blur-xl transition-opacity ${
-              sectionColor === 'green'
-                ? 'from-green-500 to-green-700'
-                : sectionColor === 'orange'
-                ? 'from-orange-500 to-orange-700'
-                : 'from-red-500 to-red-700'
+              sectionColor === "green"
+                ? "from-green-500 to-green-700"
+                : sectionColor === "orange"
+                  ? "from-orange-500 to-orange-700"
+                  : "from-red-500 to-red-700"
             }`}
           />
         )}
@@ -88,13 +107,13 @@ export default function ChallengeCard({ challenge, sectionColor = 'green', showO
               <div
                 className={`w-12 h-12 rounded-full border-2 ${
                   isSolved
-                    ? 'border-green-500 bg-green-950/50'
+                    ? "border-green-500 bg-green-950/50"
                     : `${colors.border} ${colors.bg}`
                 } flex items-center justify-center flex-shrink-0`}
               >
                 <span
                   className={`text-xl font-bold ${
-                    isSolved ? 'text-green-400' : colors.text
+                    isSolved ? "text-green-400" : colors.text
                   }`}
                 >
                   {orderNumber}
@@ -106,11 +125,11 @@ export default function ChallengeCard({ challenge, sectionColor = 'green', showO
             <div
               className={`w-12 h-12 rounded border-2 ${
                 isSolved
-                  ? 'border-green-500 bg-green-950/50'
+                  ? "border-green-500 bg-green-950/50"
                   : `${colors.border} ${colors.bg}`
               } flex items-center justify-center flex-shrink-0`}
             >
-              <span className={isSolved ? 'text-green-400' : colors.text}>
+              <span className={isSolved ? "text-green-400" : colors.text}>
                 {getTypeIcon(challenge.type)}
               </span>
             </div>
@@ -127,14 +146,17 @@ export default function ChallengeCard({ challenge, sectionColor = 'green', showO
                       variant="outline"
                       className={`text-xs ${
                         isSolved
-                          ? 'border-green-500 text-green-500'
+                          ? "border-green-500 text-green-500"
                           : `${colors.border} ${colors.text}`
                       }`}
                     >
                       {getTypeLabel(challenge.type)}
                     </Badge>
                     {challenge.hasSubQuestions && (
-                      <Badge variant="outline" className="text-xs border-purple-500 text-purple-400">
+                      <Badge
+                        variant="outline"
+                        className="text-xs border-purple-500 text-purple-400"
+                      >
                         <List className="w-3 h-3 mr-1" />
                         {challenge.subQuestionsCount} Parts
                       </Badge>
@@ -160,12 +182,18 @@ export default function ChallengeCard({ challenge, sectionColor = 'green', showO
               {(challenge.hasImage || challenge.hasPdf) && (
                 <div className="flex items-center gap-2 mb-3">
                   {challenge.hasImage && (
-                    <Badge variant="outline" className="text-xs border-blue-500/50 text-blue-400">
+                    <Badge
+                      variant="outline"
+                      className="text-xs border-blue-500/50 text-blue-400"
+                    >
                       📷 Image
                     </Badge>
                   )}
                   {challenge.hasPdf && (
-                    <Badge variant="outline" className="text-xs border-purple-500/50 text-purple-400">
+                    <Badge
+                      variant="outline"
+                      className="text-xs border-purple-500/50 text-purple-400"
+                    >
                       📄 Document
                     </Badge>
                   )}

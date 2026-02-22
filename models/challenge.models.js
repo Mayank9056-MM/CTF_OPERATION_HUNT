@@ -42,7 +42,7 @@ const challengeSchema = new mongoose.Schema(
     },
     flagHash: {
       type: String,
-      required: [true, "Flag is required"],
+      default: null,
     },
     section: {
       type: String,
