@@ -90,6 +90,11 @@ export async function POST(request) {
       );
     }
 
+    // Update last active
+    await User.findByIdAndUpdate(user._id, {
+      lastActive: new Date(),
+    });
+
     const response = NextResponse.json(
       { success: true, message: "Login successful", user },
       { status: 200 },
