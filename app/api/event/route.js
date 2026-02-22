@@ -7,13 +7,13 @@ import { getEventStatus } from "@/lib/getEventStatus";
 export async function GET(req) {
   await connectDB();
 
-  const user = await getUserFromToken(req);
-  if (!user) {
-    return NextResponse.json(
-      { success: false, message: "Unauthorized" },
-      { status: 401 },
-    );
-  }
+  // const user = await getUserFromToken(req);
+  // if (!user) {
+  //   return NextResponse.json(
+  //     { success: false, message: "Unauthorized" },
+  //     { status: 401 },
+  //   );
+  // }
 
   const event = await Event.findOne();
 
