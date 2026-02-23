@@ -64,10 +64,10 @@ const challengeSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    imageUrl: {
+    imageUrl: [{
       type: String,
       default: null,
-    },
+    }],
     // PDF support (non-downloadable)
     hasPdf: {
       type: Boolean,
