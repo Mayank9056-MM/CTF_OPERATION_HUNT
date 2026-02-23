@@ -5,7 +5,7 @@ export async function proxy(req) {
   const token = req.cookies.get("token")?.value;
   const { pathname } = req.nextUrl;
 
-  const publicRoutes = ["/login", "/register", "/"];
+  const publicRoutes = ["/login", "/register", "/","/extra/login-page"];
 
   const isPublic = publicRoutes.includes(pathname);
 
