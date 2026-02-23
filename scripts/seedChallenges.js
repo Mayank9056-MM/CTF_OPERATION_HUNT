@@ -81,7 +81,7 @@ async function seed() {
         },
       ],
       hasPdf: true,
-      pdfUrl:   "/uploads/The-911-Hijackers-A-Factual-Record.pdf",
+      pdfUrl: "/uploads/The-911-Hijackers-A-Factual-Record.pdf",
     },
 
     // =========================
@@ -111,13 +111,13 @@ async function seed() {
       category: "FORENSICS",
       difficulty: "hard",
       points: 250,
-      flagHash: "CTF{tora_bora_coordinates}",
+      flagHash: "CTF{iamhereinsidethecave}",
       section: "B",
       sectionOrder: 2,
       unlockType: "SECTION_COMPLETE",
       type: "TASK",
       hasImage: true,
-      imageUrl: ["/uploads/stego_image.png"],
+      imageUrl: ["/uploads/toraboramountains.png"],
     },
 
     // B3 - Question
@@ -149,7 +149,7 @@ async function seed() {
       unlockType: "SECTION_COMPLETE",
       type: "TASK",
       hasPdf: true,
-      pdfUrl: "/uploads/classified_document.pdf",
+      pdfUrl: "/uploads/credentials.pdf",
     },
 
     // =========================
@@ -223,7 +223,7 @@ async function seed() {
 
     // C3 - Task
     {
-      title: "C3 - Final Verification",
+      title: "C3 - Final Verification", // web page login with username => ibharim_admin and password => password => flag CTF{yougottheaccess}
       description:
         "Question: Use all gathered intelligence to verify the final target location and operation success criteria.",
       category: "WEB",
