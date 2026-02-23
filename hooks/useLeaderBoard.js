@@ -5,7 +5,7 @@ export const useLeaderBoard = () => {
   const query = useQuery({
     queryKey: ["leaderboard-preview"],
     queryFn: fetchLeaderboard,
-    refetchInterval: 10000, // Refetch every 10 seconds
+    refetchInterval: 30000, // Refetch every 30 seconds
   });
 
   return {

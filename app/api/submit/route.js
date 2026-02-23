@@ -162,7 +162,7 @@ export async function POST(req) {
     if (challenge.subQuestions && challenge.subQuestions.length > 0) {
 
       console.log("FLAG", flag);
-      
+
       // split flag
       const submittedFlags = flag.split("|");
 

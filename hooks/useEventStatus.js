@@ -5,6 +5,6 @@ export const useEventStatus = () => {
   return useQuery({
     queryKey: ["event-status"],
     queryFn: fetchEventStaus,
-    refetchInterval: 10000,
+    refetchInterval: 30000,
   });
 };

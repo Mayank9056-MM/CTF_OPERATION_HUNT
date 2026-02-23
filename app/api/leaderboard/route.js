@@ -11,12 +11,12 @@ export async function GET(req) {
 
     const status = await getEventStatus();
 
-if (status !== "LIVE") {
-  return NextResponse.json(
-    { success: false, message: "Event not live" },
-    { status: 403 }
-  );
-}
+    if (status !== "LIVE") {
+      return NextResponse.json(
+        { success: false, message: "Event not live" },
+        { status: 403 }
+      );
+    }
 
     const user = await getUserFromToken(req);
 
@@ -33,21 +33,12 @@ if (status !== "LIVE") {
       .sort({ score: -1 });
 
     // Count solved challenges per user
-    const leaderboard = await Promise.all(
-      users.map(async (user, index) => {
-        const solvedCount = await Submission.countDocuments({
-          userId: user._id,
-          isCorrect: true,
-        });
-
-        return {
-          rank: index + 1,
-          username: user.username,
-          score: user.score,
-          solved: solvedCount,
-        };
-      }),
-    );
+    const leaderboard = users.map((user, index) => ({
+      rank: index + 1,
+      username: user.username,
+      score: user.score,
+      solved: user.solvedChallenges?.length || 0,
+    }));
 
     return NextResponse.json({
       success: true,

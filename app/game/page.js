@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trophy, Target, Home, Loader2 } from "lucide-react";
+import { Trophy, Target, Loader2 } from "lucide-react";
 import ChallengeList from "@/components/game/ChallengeList";
 import LeaderboardView from "@/components/game/LeaderboardView";
 import StatsBar from "@/components/game/StatsBar";
@@ -12,30 +12,41 @@ import { useLeaderBoard } from "@/hooks/useLeaderBoard";
 import { useStats } from "@/hooks/useStats";
 import { useRouter } from "next/navigation";
 import { useEventStatus } from "@/hooks/useEventStatus";
+import { useCurrentUser } from "@/hooks/useCurentUser";
 import { toast } from "sonner";
+import MissionBriefing from "@/components/game/MissionBriefing";
 
 export default function GamePage() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [scanlinePosition, setScanlinePosition] = useState(0);
   const [activeTab, setActiveTab] = useState("challenges");
+  const [showBriefing, setShowBriefing] = useState(true);
+  const [briefingComplete, setBriefingComplete] = useState(false);
 
   const router = useRouter();
+
   // Fetch data
   const { data: challenges, isLoading: loadingChallenges } = useChallenge();
-
-  const { data: leaderboardData, isLoading: loadingLeaderboard } =
-    useLeaderBoard();
-
+  const { data: leaderboardData, isLoading: loadingLeaderboard } = useLeaderBoard();
   const { data: stats, isLoading: loadingStats } = useStats();
-
   const { data: eventData, isLoading: loadingEvent } = useEventStatus();
+  const { user: userData } = useCurrentUser();
+
+  // Check if user has seen briefing (use localStorage to persist)
+  useEffect(() => {
+    const hasSeenBriefing = localStorage.getItem('mission-briefing-seen');
+    if (hasSeenBriefing === 'true') {
+      setShowBriefing(false);
+      setBriefingComplete(true);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!loadingEvent && eventData.status !== "LIVE") {
+    if (!loadingEvent && eventData?.status !== "LIVE") {
       router.replace("/dashboard");
       toast.info("Event not live!");
     }
-  }, [eventData, loadingEvent]);
+  }, [eventData, loadingEvent, router]);
 
   // Scanline animation
   useEffect(() => {
@@ -53,10 +64,27 @@ export default function GamePage() {
     });
   };
 
-  if (loadingStats || loadingEvent || loadingLeaderboard) {
+  const handleBriefingComplete = () => {
+    localStorage.setItem('mission-briefing-seen', 'true');
+    setShowBriefing(false);
+    setBriefingComplete(true);
+  };
+
+  // Get user's first name
+  const firstName = userData?.fullName?.split(' ')[0] || userData?.username || 'Agent';
+
+  // Show briefing if not seen yet
+  if (showBriefing && !briefingComplete) {
+    return <MissionBriefing onComplete={handleBriefingComplete} userFirstName={firstName} />;
+  }
+
+  if (loadingStats || loadingEvent || loadingLeaderboard || loadingChallenges) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <Loader2 className="w-12 h-12 text-green-400 animate-spin" />
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 text-green-400 animate-spin mx-auto mb-4" />
+          <p className="text-green-400 font-mono text-sm">Loading mission data...</p>
+        </div>
       </div>
     );
   }
@@ -132,25 +160,13 @@ export default function GamePage() {
             </TabsList>
 
             <TabsContent value="challenges">
-              {loadingChallenges ? (
-                <div className="flex items-center justify-center py-20">
-                  <Loader2 className="w-12 h-12 text-green-400 animate-spin" />
-                </div>
-              ) : (
-                <ChallengeList challenges={challenges || []} />
-              )}
+              <ChallengeList challenges={challenges || []} />
             </TabsContent>
 
             <TabsContent value="leaderboard">
-              {loadingLeaderboard ? (
-                <div className="flex items-center justify-center py-20">
-                  <Loader2 className="w-12 h-12 text-orange-400 animate-spin" />
-                </div>
-              ) : (
-                <LeaderboardView
-                  leaderboard={leaderboardData?.leaderboard || []}
-                />
-              )}
+              <LeaderboardView
+                leaderboard={leaderboardData?.leaderboard || []}
+              />
             </TabsContent>
           </Tabs>
         </div>
