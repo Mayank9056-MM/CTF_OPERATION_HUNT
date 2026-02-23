@@ -1,5 +1,3 @@
-/
-
 import connectDB from "../lib/db.js";
 import Challenge from "../models/challenge.models.js";
 
@@ -71,7 +69,7 @@ async function seed() {
       category: "CRYPTO",
       difficulty: "medium",
       points: 180,
-      flagHash: "CTF{immigrant_data_correlation}",
+      flagHash: "CTF{truth_hidden_in_exif}",
       section: "A",
       sectionOrder: 4,
       unlockType: "NORMAL",
@@ -82,6 +80,8 @@ async function seed() {
           url: "/uploads/immigrant_data.xlsx",
         },
       ],
+      hasPdf: true,
+      pdfUrl:   "/uploads/The-911-Hijackers-A-Factual-Record.pdf",
     },
 
     // =========================
