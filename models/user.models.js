@@ -15,6 +15,7 @@ const userSchema = new mongoose.Schema(
       required: [true, "Username is required"],
       unique: true,
       trim: true,
+      lowercase: true,
     },
     email: {
       type: String,
@@ -31,18 +32,6 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["player", "admin"],
       default: "player",
-    },
-    phone: {
-      type: String,
-      required: [true, "Phone number is required"],
-      unique: true,
-      trim: true,
-      minlength: [10, "Phone number must be exactly 10 digits"],
-      maxlength: [10, "Phone number must be exactly 10 digits"],
-      match: [
-        /^[6-9]\d{9}$/,
-        "Please enter a valid Indian mobile number (10 digits starting with 6-9)",
-      ],
     },
     playerType: {
       type: String,
@@ -80,10 +69,6 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.pre("save", async function () {
-  // normalize phone
-  if (this.phone && this.phone.startsWith("+91")) {
-    this.phone = this.phone.replace("+91", "");
-  }
 
   // hash password
   if (this.isModified("password")) {
