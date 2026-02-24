@@ -63,5 +63,3 @@ DECRYPTION REQUIRED
 ```
 MISSION START
 ```
-
-After this game UI loads

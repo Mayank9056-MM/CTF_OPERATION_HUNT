@@ -5,6 +5,13 @@ async function seed() {
   await connectDB();
   await Challenge.deleteMany();
 
+  const webUrl = process.env.NEXT_PUBLIC_WEBSITE_URL
+
+  if (!webUrl) {
+    console.error("❌ NEXT_PUBLIC_WEBSITE_URL is not defined in the environment variables.");
+    process.exit(1);
+  }
+
   await Challenge.create([
     // =========================
     // 🟢 SECTION A (4 Challenges)
@@ -139,7 +146,7 @@ async function seed() {
     {
       title: "B4 - Document Analysis",
       description:
-        "Question: A classified document has been intercepted. Analyze the PDF document carefully to extract hidden information and construct the flag.",
+        `Question: A classified document has been intercepted. Analyze the PDF document carefully to extract hidden information and construct the flag. Url: ${webUrl}/extra/login-page`,
       category: "WEB",
       difficulty: "hard",
       points: 350,
@@ -225,11 +232,11 @@ async function seed() {
     {
       title: "C3 - Final Verification", // web page login with username => ibharim_admin and password => password => flag CTF{yougottheaccess}
       description:
-        "Question: Use all gathered intelligence to verify the final target location and operation success criteria.",
+        `Question: Use all gathered intelligence to verify the final target location and operation success criteria.  Url: ${webUrl}/extra/login-page`,
       category: "WEB",
       difficulty: "hard",
       points: 450,
-      flagHash: "CTF{operation_neptune_spear}",
+      flagHash: "CTF{yougottheaccess}",
       section: "C",
       sectionOrder: 3,
       unlockType: "SEQUENTIAL",

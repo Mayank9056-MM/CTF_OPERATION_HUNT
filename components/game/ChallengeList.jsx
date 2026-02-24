@@ -1,20 +1,23 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Lock, CheckCircle2, ChevronRight, AlertCircle } from 'lucide-react';
 import ChallengeCard from './ChallengeCard';
+import SectionStory from './SectionStory';
+import EndingCredits from './EndingCredits';
 
 export default function ChallengeList({ challenges }) {
   const [expandedSection, setExpandedSection] = useState('A');
+  const [showStory, setShowStory] = useState(null); // 'A', 'B', 'C', or null
+  const [showEnding, setShowEnding] = useState(false);
+  const [viewedStories, setViewedStories] = useState([]);
 
-  // Normalize each challenge so downstream components always have consistent shape.
+  // Normalize challenges
   const normalized = (challenges || []).map((c) => ({
     ...c,
-    // Ensure subQuestions is always an array
     subQuestions: Array.isArray(c.subQuestions) ? c.subQuestions : [],
-    // Derive hasSubQuestions from the actual populated array
     hasSubQuestions: Array.isArray(c.subQuestions) && c.subQuestions.length > 0,
     subQuestionsCount: Array.isArray(c.subQuestions) ? c.subQuestions.length : 0,
   }));
@@ -25,16 +28,66 @@ export default function ChallengeList({ challenges }) {
 
   const sectionAComplete = sectionA.length > 0 && sectionA.every((c) => c.isSolved);
   const sectionBComplete = sectionB.length > 0 && sectionB.every((c) => c.isSolved);
+  const sectionCComplete = sectionC.length > 0 && sectionC.every((c) => c.isSolved);
 
   const sectionBUnlocked = sectionA.some((c) => c.isUnlocked);
   const sectionCUnlocked = sectionAComplete && sectionBComplete;
+
+  // Check for story triggers from localStorage
+  useEffect(() => {
+    const viewed = JSON.parse(localStorage.getItem('viewed-stories') || '[]');
+    setViewedStories(viewed);
+
+    // Show Section A story on first load if not seen
+    if (!viewed.includes('A')) {
+      setShowStory('A');
+    }
+  }, []);
+
+  // Watch for section completion to trigger next story
+  useEffect(() => {
+    if (sectionAComplete && !viewedStories.includes('B') && !showStory) {
+      setShowStory('B');
+    }
+  }, [sectionAComplete, viewedStories, showStory]);
+
+  useEffect(() => {
+    if (sectionBComplete && !viewedStories.includes('C') && !showStory) {
+      setShowStory('C');
+    }
+  }, [sectionBComplete, viewedStories, showStory]);
+
+  // Watch for final completion
+  useEffect(() => {
+    if (sectionCComplete && !showEnding) {
+      const timer = setTimeout(() => {
+        setShowEnding(true);
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [sectionCComplete, showEnding]);
+
+  const handleStoryComplete = (section) => {
+    const updated = [...viewedStories, section];
+    setViewedStories(updated);
+    localStorage.setItem('viewed-stories', JSON.stringify(updated));
+    setShowStory(null);
+    
+    // Auto-expand the section that was just unlocked
+    setExpandedSection(section);
+  };
+
+  // Calculate user stats for ending
+  const totalScore = sectionA.concat(sectionB, sectionC)
+    .filter(c => c.isSolved)
+    .reduce((sum, c) => sum + (c.points || 0), 0);
 
   const sections = [
     {
       id: 'A',
       title: 'PHASE I',
-      subtitle: 'Initial Intelligence Gathering',
-      description: 'Begin your OSINT investigation by gathering initial intelligence',
+      subtitle: 'The Attack',
+      description: 'Investigate the incident that started the hunt',
       challenges: sectionA,
       unlocked: true,
       completed: sectionAComplete,
@@ -44,8 +97,8 @@ export default function ChallengeList({ challenges }) {
     {
       id: 'B',
       title: 'PHASE II',
-      subtitle: 'Deep Analysis & Correlation',
-      description: 'Connect the dots and analyze the intelligence gathered',
+      subtitle: 'The Hunt',
+      description: 'Track the target through mountains and communications',
       challenges: sectionB,
       unlocked: sectionBUnlocked,
       completed: sectionBComplete,
@@ -55,11 +108,11 @@ export default function ChallengeList({ challenges }) {
     {
       id: 'C',
       title: 'FINAL MISSION',
-      subtitle: 'Target Location & Identification',
-      description: 'Use all gathered intelligence to complete the final mission',
+      subtitle: 'The Compound',
+      description: 'Verify the location and complete the operation',
       challenges: sectionC,
       unlocked: sectionCUnlocked,
-      completed: sectionC.every((c) => c.isSolved),
+      completed: sectionCComplete,
       color: 'red',
       icon: '🎯',
       isSequential: true,
@@ -71,6 +124,21 @@ export default function ChallengeList({ challenges }) {
     const total = challenges.length;
     return { solved, total, percentage: total > 0 ? (solved / total) * 100 : 0 };
   };
+
+  // Show story if triggered
+  if (showStory) {
+    return (
+      <SectionStory 
+        section={showStory} 
+        onContinue={() => handleStoryComplete(showStory)} 
+      />
+    );
+  }
+
+  // Show ending credits if all complete
+  if (showEnding) {
+    return <EndingCredits userScore={totalScore} userRank={null} />;
+  }
 
   return (
     <div className="space-y-8">
@@ -101,7 +169,6 @@ export default function ChallengeList({ challenges }) {
               }
             >
               <div className="flex items-start justify-between gap-4">
-                {/* Left side */}
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     <span className="text-3xl">{section.icon}</span>
@@ -139,7 +206,6 @@ export default function ChallengeList({ challenges }) {
                     {section.description}
                   </p>
 
-                  {/* Progress Bar */}
                   {section.unlocked && (
                     <div className="mt-4 ml-12">
                       <div className="flex items-center justify-between mb-2">
@@ -163,7 +229,7 @@ export default function ChallengeList({ challenges }) {
                               ? 'bg-gradient-to-r from-green-600 to-green-400'
                               : section.color === 'orange'
                               ? 'bg-gradient-to-r from-orange-600 to-orange-400'
-                              : 'bg-linear-to-r from-red-600 to-red-400'
+                              : 'bg-gradient-to-r from-red-600 to-red-400'
                           }`}
                           style={{ width: `${progress.percentage}%` }}
                         />
@@ -172,7 +238,6 @@ export default function ChallengeList({ challenges }) {
                   )}
                 </div>
 
-                {/* Right side - Status Badges */}
                 <div className="flex flex-col items-end gap-2">
                   {!section.unlocked && (
                     <Badge variant="outline" className="border-gray-500 text-gray-400 px-4 py-2">
@@ -198,7 +263,6 @@ export default function ChallengeList({ challenges }) {
                 </div>
               </div>
 
-              {/* Lock Message */}
               {!section.unlocked && (
                 <div className="mt-4 p-4 bg-gray-950/50 border border-gray-500/30 rounded-lg ml-12">
                   <div className="flex items-start gap-3">
@@ -211,15 +275,14 @@ export default function ChallengeList({ challenges }) {
                       </p>
                       <p className="text-gray-600 text-xs">
                         {section.id === 'B'
-                          ? 'Solve all challenges in Phase I to access advanced intelligence'
-                          : 'Complete all previous phases to begin the final mission'}
+                          ? 'Solve all challenges in Phase I'
+                          : 'Complete all previous phases'}
                       </p>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Sequential Info */}
               {section.isSequential && section.unlocked && (
                 <div className="mt-4 p-4 bg-red-950/20 border border-red-500/30 rounded-lg ml-12">
                   <div className="flex items-start gap-3">
@@ -227,7 +290,7 @@ export default function ChallengeList({ challenges }) {
                     <div>
                       <p className="text-red-400 text-sm font-semibold mb-1">Sequential Mission Mode</p>
                       <p className="text-red-600 text-xs">
-                        Challenges must be completed in order. Each challenge unlocks the next.
+                        Challenges must be completed in order
                       </p>
                     </div>
                   </div>
@@ -235,14 +298,12 @@ export default function ChallengeList({ challenges }) {
               )}
             </div>
 
-            {/* Section Content */}
             {section.unlocked && expandedSection === section.id && (
               <div className="border-t border-green-500/20">
                 <div className="p-6">
                   {section.challenges.length === 0 ? (
                     <div className="text-center py-16 text-gray-600">
                       <p className="text-lg mb-2">No challenges available</p>
-                      <p className="text-sm">Check back later for new missions</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -267,12 +328,12 @@ export default function ChallengeList({ challenges }) {
 
       {/* How It Works */}
       <Card className="border-green-500/30 bg-black/60 backdrop-blur-sm p-6">
-        <h4 className="text-lg font-bold text-green-400 mb-4">📖 HOW IT WORKS</h4>
+        <h4 className="text-lg font-bold text-green-400 mb-4">📖 OPERATION HUNT</h4>
         <div className="space-y-3 text-sm text-green-300">
           <div className="flex items-start gap-2">
             <span className="text-green-500 mt-0.5">1.</span>
             <p>
-              Complete <strong className="text-green-400">PHASE I</strong> challenges to unlock{' '}
+              Complete <strong className="text-green-400">PHASE I</strong> to unlock{' '}
               <strong className="text-orange-400">PHASE II</strong>
             </p>
           </div>
@@ -286,8 +347,7 @@ export default function ChallengeList({ challenges }) {
           <div className="flex items-start gap-2">
             <span className="text-green-500 mt-0.5">3.</span>
             <p>
-              Final Mission challenges must be solved{' '}
-              <strong className="text-red-400">sequentially</strong> — one after another
+              Story briefings appear between sections
             </p>
           </div>
         </div>
