@@ -7,6 +7,7 @@ import ChallengeList from "@/components/game/ChallengeList";
 import LeaderboardView from "@/components/game/LeaderboardView";
 import StatsBar from "@/components/game/StatsBar";
 import GameHeader from "@/components/game/GameHeader";
+import MissionBriefing from "@/components/game/MissionBriefing";
 import { useChallenge } from "@/hooks/useChallenge";
 import { useLeaderBoard } from "@/hooks/useLeaderBoard";
 import { useStats } from "@/hooks/useStats";
@@ -14,31 +15,25 @@ import { useRouter } from "next/navigation";
 import { useEventStatus } from "@/hooks/useEventStatus";
 import { useCurrentUser } from "@/hooks/useCurentUser";
 import { toast } from "sonner";
-import MissionBriefing from "@/components/game/MissionBriefing";
 
 export default function GamePage() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [scanlinePosition, setScanlinePosition] = useState(0);
   const [activeTab, setActiveTab] = useState("challenges");
-  const [showBriefing, setShowBriefing] = useState(true);
-  const [briefingComplete, setBriefingComplete] = useState(false);
+  const [hasSeenBriefing, setHasSeenBriefing] = useState(false);
 
   const router = useRouter();
 
-  // Fetch data
   const { data: challenges, isLoading: loadingChallenges } = useChallenge();
   const { data: leaderboardData, isLoading: loadingLeaderboard } = useLeaderBoard();
   const { data: stats, isLoading: loadingStats } = useStats();
   const { data: eventData, isLoading: loadingEvent } = useEventStatus();
   const { user: userData } = useCurrentUser();
 
-  // Check if user has seen briefing (use localStorage to persist)
+  // Check if user has seen briefing
   useEffect(() => {
-    const hasSeenBriefing = localStorage.getItem('mission-briefing-seen');
-    if (hasSeenBriefing === 'true') {
-      setShowBriefing(false);
-      setBriefingComplete(true);
-    }
+    const seen = localStorage.getItem("mission-briefing-seen") === "true";
+    setHasSeenBriefing(seen);
   }, []);
 
   useEffect(() => {
@@ -65,17 +60,25 @@ export default function GamePage() {
   };
 
   const handleBriefingComplete = () => {
-    localStorage.setItem('mission-briefing-seen', 'true');
-    setShowBriefing(false);
-    setBriefingComplete(true);
+    localStorage.setItem("mission-briefing-seen", "true");
+    setHasSeenBriefing(true);
   };
 
-  // Get user's first name
+  const handleBriefingBack = () => {
+    router.push('/dashboard');
+  };
+
   const firstName = userData?.fullName?.split(' ')[0] || userData?.username || 'Agent';
 
   // Show briefing if not seen yet
-  if (showBriefing && !briefingComplete) {
-    return <MissionBriefing onComplete={handleBriefingComplete} userFirstName={firstName} />;
+  if (!hasSeenBriefing) {
+    return (
+      <MissionBriefing
+        onComplete={handleBriefingComplete}
+        onBack={handleBriefingBack}
+        userFirstName={firstName}
+      />
+    );
   }
 
   if (loadingStats || loadingEvent || loadingLeaderboard || loadingChallenges) {
@@ -128,7 +131,7 @@ export default function GamePage() {
       />
 
       {/* Content */}
-      <div className="relative z-10 min-h-screen p-6">
+      <div className="relative z-10 min-h-screen p-4 sm:p-6">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <GameHeader />
@@ -142,19 +145,19 @@ export default function GamePage() {
             onValueChange={setActiveTab}
             className="w-full"
           >
-            <TabsList className="grid w-full grid-cols-2 bg-black/60 border-2 border-green-500/30 mb-6">
+            <TabsList className="grid w-full grid-cols-2 bg-black/60 border-2 border-green-500/30 mb-4 sm:mb-6">
               <TabsTrigger
                 value="challenges"
-                className="data-[state=active]:bg-green-500/20 data-[state=active]:text-green-400"
+                className="data-[state=active]:bg-green-500/20 data-[state=active]:text-green-400 text-xs sm:text-sm"
               >
-                <Target className="w-4 h-4 mr-2" />
+                <Target className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
                 CHALLENGES
               </TabsTrigger>
               <TabsTrigger
                 value="leaderboard"
-                className="data-[state=active]:bg-orange-500/20 data-[state=active]:text-orange-400"
+                className="data-[state=active]:bg-orange-500/20 data-[state=active]:text-orange-400 text-xs sm:text-sm"
               >
-                <Trophy className="w-4 h-4 mr-2" />
+                <Trophy className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
                 LEADERBOARD
               </TabsTrigger>
             </TabsList>
