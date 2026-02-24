@@ -1,11 +1,14 @@
 import connectDB from "../lib/db.js";
 import Challenge from "../models/challenge.models.js";
+import "dotenv/config";
 
 async function seed() {
   await connectDB();
   await Challenge.deleteMany();
 
   const webUrl = process.env.NEXT_PUBLIC_WEBSITE_URL
+
+  console.log("🌐 Website URL from environment:", webUrl);
 
   if (!webUrl) {
     console.error("❌ NEXT_PUBLIC_WEBSITE_URL is not defined in the environment variables.");
@@ -19,7 +22,7 @@ async function seed() {
 
     // A1 - Question
     {
-      title: "A1 - Digital Footprint Analysis",
+      title: "A1 - Digital Footprint Analysis", // check
       description:
         "Question: Investigate modern American history and identify the deadliest terrorist attack ever carried out on U.S. soil. Provide the commonly recognized name or date associated with this event. Submit your answer in the required flag format.",
       category: "SOCIAL_MEDIA",
@@ -34,9 +37,9 @@ async function seed() {
 
     // A2 - Task with Images (downloadable)
     {
-      title: "A2 - Metadata Extraction",
+      title: "A2 - Silent Evidence", // check
       description:
-        "Question: You are provided with three images related to the Twin Towers. Hidden within the metadata of these files lies a flag. Carefully examine all embedded EXIF data, comments, and hidden attributes. Only one of the images contains the correct flag.",
+        "Question: Three photographs of the World Trade Center towers have surfaced from an anonymous drop. Find out what traces they left behind",
       category: "FORENSICS",
       difficulty: "easy",
       points: 120,
@@ -55,7 +58,7 @@ async function seed() {
 
     // A3 - Question
     {
-      title: "A3 - Open Source Intelligence Lookup",
+      title: "A3 - Open Source Intelligence Lookup", // check
       description:
         "Question: Research the financial mechanisms used to fund the attack. Identify the specific technique that involves breaking large financial transactions into many smaller transfers in order to avoid regulatory detection and suspicion.",
       category: "GEOINT",
@@ -70,7 +73,7 @@ async function seed() {
 
     // A4 - Task with Excel file
     {
-      title: "A4 - Encoded Message Intercept",
+      title: "A4 - Encoded Message Intercept", // check
       description:
         "Question: A publicly accessible web page contains information about immigrant populations in the United States. An accompanying Excel sheet has also been provided. Correlate the data between the webpage and the spreadsheet to uncover hidden information and reconstruct the final flag.",
       category: "CRYPTO",
@@ -97,7 +100,7 @@ async function seed() {
 
     // B1 - Question
     {
-      title: "B1 - Post-9/11 Hideout Investigation",
+      title: "B1 - Post-9/11 Hideout Investigation", // check
       description:
         "Question: Following the September 11 attacks, global intelligence agencies launched an extensive manhunt. Identify the country where Osama bin Laden was believed to be hiding immediately after the attacks.",
       category: "GEOINT",
@@ -144,7 +147,7 @@ async function seed() {
 
     // B4 - Task with PDF (view only)
     {
-      title: "B4 - Document Analysis",
+      title: "B4 - Document Analysis", // has to come
       description:
         `Question: A classified document has been intercepted. Analyze the PDF document carefully to extract hidden information and construct the flag. Url: ${webUrl}/extra/login-page`,
       category: "WEB",
@@ -165,51 +168,22 @@ async function seed() {
 
     // C1 - Question with 3 SubQuestions
     {
-      title: "C1 - Multi-Layer Intelligence Analysis",
+      title: "C1 - Trail of the Courier", // check
       description:
-        "Complete all three intelligence layers to reconstruct the final operation details. Each layer builds upon the previous one.",
+        "What was the name of the courier through whom the CIA located Osama bin Laden ?",
       category: "CRYPTO",
       difficulty: "hard",
       points: 500,
-      flagHash: "CTF{layer1_answer}|CTF{layer2_answer}|CTF{layer3_answer}",
+      flagHash: "CTF{Ibrahim Saeed Ahmed}",
       section: "C",
       sectionOrder: 1,
       unlockType: "SEQUENTIAL",
       type: "QUESTION",
-      hasSubQuestions: true,
-      subQuestions: [
-        {
-          question: {
-            title: "Layer 1: Location Identification",
-            description:
-              "Based on the intelligence gathered, identify the primary compound location.",
-            flagHash: "CTF{layer1_answer}",
-          },
-          order: 1,
-        },
-        {
-          question: {
-            title: "Layer 2: Timeline Analysis",
-            description:
-              "Determine the exact date of the operation (format: DD-MM-YYYY)",
-            flagHash: "CTF{layer2_answer}",
-          },
-          order: 2,
-        },
-        {
-          question: {
-            title: "Layer 3: Operation Code",
-            description: "Reveal the classified operation codename.",
-            flagHash: "CTF{layer3_answer}",
-          },
-          order: 3,
-        },
-      ],
     },
 
     // C2 - Task
     {
-      title: "C2 - Digital Trail Analysis",
+      title: "C2 - Digital Trail Analysis", // has to come
       description:
         "Question: Analyze the digital footprint left behind. Track IP addresses and network logs to identify the origin point.",
       category: "FORENSICS",
@@ -230,18 +204,32 @@ async function seed() {
 
     // C3 - Task
     {
-      title: "C3 - Final Verification", // web page login with username => ibharim_admin and password => password => flag CTF{yougottheaccess}
+      title: "C3 - Hunt for the Target", //check
       description:
-        `Question: Use all gathered intelligence to verify the final target location and operation success criteria.  Url: ${webUrl}/extra/login-page`,
+        "Question: What was the name of the U.S. operation in which the USA hunted Osama bin Laden?",
       category: "WEB",
       difficulty: "hard",
       points: 450,
-      flagHash: "CTF{yougottheaccess}",
+      flagHash: "CTF{operationneptunespear}",
       section: "C",
       sectionOrder: 3,
       unlockType: "SEQUENTIAL",
       type: "TASK",
     },
+    {
+      title: "C4 -  The final hunt ", // check
+      description: `You have intercepted a remote access panel connected to the city’s power control network.However, direct access is restricted — the login portal is protected by a password authentication system.\nAs a cybersecurity analyst, your objective is clear:\nGain access to the control panel.\nCrack the password.\nTrigger a complete citywide blackout before the suspects escape.\n Url: ${webUrl}/extra/login-page`,
+      category: "WEB",
+      difficulty: "hard",
+      points: 500,
+      flagHash: "CTF{yougottheaccess}",
+      section: "C",
+      sectionOrder: 4,
+      unlockType: "SEQUENTIAL",
+      type: "TASK",
+      hasPdf: true,
+      pdfUrl: "/uploads/credentials.pdf",
+    }
   ]);
 
   console.log("✅ Challenges Seeded Successfully");
