@@ -1,377 +1,393 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-
-const CREDENTIALS = {
-  Ibharim_admin: "password",
-};
-
-const FLAG = "CTF{yougottheaccess}";
+import { useState, useEffect } from "react";
 
 const BOOT_LINES = [
-  "AL-QAEDA SECURE NETWORK v2.1 — CLASSIFIED",
-  "Initializing encrypted tunnel... [OK]",
-  "Loading cell member registry... [OK]",
-  "Connecting to Hamburg node... [OK]",
-  "Bypassing NSA intercept filters... [OK]",
-  "Loading mission assets — OPERATION BOJINKA II... [OK]",
-  "WARNING: Unauthorized access will be traced.",
-  "Authentication required. Proceed carefully.",
+  "[INIT]  PHANTOM NETWORK INTERFACE v3.7",
+  "[INIT]  Loading encrypted comms layer... OK",
+  "[INIT]  Verifying cell operative registry... OK",
+  "[INIT]  Establishing secure relay — Hamburg node... OK",
+  "[INIT]  Bypassing perimeter intercepts... OK",
+  "[WARN]  All access attempts are monitored and logged.",
+  "[WARN]  Unauthorized entry will trigger immediate lockdown.",
+  "[SYS]   Identity verification required to continue.",
 ];
 
 export default function LoginPage() {
-  const [phase, setPhase] = useState("boot"); // boot | login | flag
+  const [phase, setPhase] = useState("boot");
   const [bootIndex, setBootIndex] = useState(0);
   const [displayedLines, setDisplayedLines] = useState([]);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [shake, setShake] = useState(false);
-  const [scanLine, setScanLine] = useState(0);
-  const [glitch, setGlitch] = useState(false);
-  const inputRef = useRef(null);
+  const [flag, setFlag] = useState("");
 
-  // Boot sequence
   useEffect(() => {
     if (phase !== "boot") return;
     if (bootIndex >= BOOT_LINES.length) {
-      setTimeout(() => setPhase("login"), 600);
+      setTimeout(() => setPhase("login"), 700);
       return;
     }
-    const timer = setTimeout(() => {
+    const t = setTimeout(() => {
       setDisplayedLines((p) => [...p, BOOT_LINES[bootIndex]]);
       setBootIndex((i) => i + 1);
-    }, 420);
-    return () => clearTimeout(timer);
+    }, 380);
+    return () => clearTimeout(t);
   }, [bootIndex, phase]);
 
-  // Scanline animation
-  useEffect(() => {
-    const id = setInterval(() => setScanLine((s) => (s + 1) % 100), 20);
-    return () => clearInterval(id);
-  }, []);
-
-  // Occasional glitch
-  useEffect(() => {
-    const id = setInterval(() => {
-      setGlitch(true);
-      setTimeout(() => setGlitch(false), 120);
-    }, 4000);
-    return () => clearInterval(id);
-  }, []);
-
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
-    const expected = CREDENTIALS[username.trim()];
-    if (expected && password === expected) {
-      setPhase("flag");
-    } else {
-      setError("ACCESS DENIED — INVALID CREDENTIALS");
-      setShake(true);
-      setTimeout(() => {
-        setShake(false);
-        setError("");
-      }, 1000);
+    try {
+      const res = await fetch("/api/extra-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setPhase("flag");
+        setFlag(data.flag);
+      } else {
+        setError(data.message || "// ACCESS DENIED — CREDENTIALS INVALID");
+        setShake(true);
+        setTimeout(() => { setShake(false); setError(""); }, 1200);
+      }
+    } catch (error) {
+      console.log(error);
     }
   }
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        body { background: #000; }
-
-        .root {
-          min-height: 100vh;
-          background: #000;
-          color: #00ff41;
+        body {
+          background: #0a0000;
           font-family: 'Share Tech Mono', monospace;
+        }
+
+        .page {
+          min-height: 100vh;
+          background: #0a0000;
           display: flex;
+          flex-direction: column;
           align-items: center;
           justify-content: center;
-          overflow: hidden;
-          position: relative;
+          padding: 2rem 1rem;
+          color: #cc2200;
         }
 
-        /* CRT overlay */
-        .root::before {
-          content: '';
-          position: fixed; inset: 0;
-          background: repeating-linear-gradient(
-            0deg,
-            transparent,
-            transparent 2px,
-            rgba(0,0,0,0.25) 2px,
-            rgba(0,0,0,0.25) 4px
-          );
-          pointer-events: none;
-          z-index: 50;
+        /* ── top bar ── */
+        .topbar {
+          width: min(640px, 100%);
+          display: flex;
+          justify-content: space-between;
+          font-size: 0.62rem;
+          color: #661100;
+          letter-spacing: 0.12em;
+          margin-bottom: 0.5rem;
+          padding: 0 2px;
         }
 
-        /* Moving scanline */
-        .scanline {
-          position: fixed;
-          left: 0; right: 0;
-          height: 3px;
-          background: rgba(0,255,65,0.08);
-          pointer-events: none;
-          z-index: 51;
-          transition: top 0s;
+        /* ── main panel ── */
+        .panel {
+          width: min(640px, 100%);
+          border: 1px solid #440000;
+          background: #0f0000;
         }
 
-        /* Vignette */
-        .root::after {
-          content: '';
-          position: fixed; inset: 0;
-          background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.85) 100%);
-          pointer-events: none;
-          z-index: 49;
+        /* header strip */
+        .panel-header {
+          background: #1a0000;
+          border-bottom: 1px solid #440000;
+          padding: 0.9rem 1.4rem;
+          display: flex;
+          align-items: center;
+          gap: 0.8rem;
         }
-
-        .container {
-          width: min(600px, 94vw);
-          padding: 2rem;
-          border: 1px solid #00ff41;
-          box-shadow: 0 0 30px rgba(0,255,65,0.15), inset 0 0 30px rgba(0,255,65,0.03);
-          position: relative;
-          z-index: 10;
-          background: rgba(0,10,0,0.95);
+        .panel-header-dot {
+          width: 8px; height: 8px;
+          border-radius: 50%;
+          background: #cc2200;
+          box-shadow: 0 0 6px #cc2200;
+          flex-shrink: 0;
         }
-
-        .glitch { animation: glitch 0.12s steps(2) forwards; }
-        @keyframes glitch {
-          0%   { transform: translate(-2px, 1px) skewX(-1deg); filter: hue-rotate(90deg); }
-          33%  { transform: translate(2px, -1px) skewX(2deg); }
-          66%  { transform: translate(-1px, 2px); filter: hue-rotate(-90deg); }
-          100% { transform: none; filter: none; }
+        .panel-title {
+          font-size: 0.72rem;
+          letter-spacing: 0.25em;
+          color: #cc2200;
         }
-
-        .header {
-          text-align: center;
-          margin-bottom: 2rem;
-          border-bottom: 1px solid #00ff4133;
-          padding-bottom: 1.2rem;
-        }
-
-        .logo {
-          font-family: 'VT323', monospace;
-          font-size: clamp(1.4rem, 4vw, 2rem);
-          color: #ff3300;
+        .panel-classify {
+          margin-left: auto;
+          font-size: 0.6rem;
+          color: #661100;
           letter-spacing: 0.15em;
-          text-shadow: 0 0 10px #ff3300, 0 0 20px #ff330066;
-          margin-bottom: 0.3rem;
         }
 
-        .subtitle {
-          font-size: 0.65rem;
-          color: #00ff4188;
-          letter-spacing: 0.2em;
+        /* body */
+        .panel-body {
+          padding: 1.6rem 1.4rem;
         }
 
-        /* Boot */
+        /* ── boot ── */
         .boot-line {
-          font-size: 0.78rem;
-          line-height: 1.8;
-          color: #00ff41cc;
+          font-size: 0.76rem;
+          line-height: 2;
+          color: #aa1100;
         }
-        .boot-line:last-child { color: #00ff41; }
-        .cursor::after {
-          content: '█';
-          animation: blink 0.9s step-end infinite;
+        .boot-line.warn { color: #ff4400; }
+        .boot-line.sys  { color: #882200; }
+        .cursor {
+          display: inline-block;
+          width: 9px; height: 15px;
+          background: #cc2200;
+          vertical-align: middle;
+          animation: blink 1s step-end infinite;
+          margin-left: 3px;
         }
         @keyframes blink { 50% { opacity: 0; } }
 
-        /* Form */
-        .field { margin-bottom: 1.2rem; }
-        .label {
-          display: block;
-          font-size: 0.65rem;
-          letter-spacing: 0.2em;
-          color: #00ff4199;
-          margin-bottom: 0.4rem;
+        /* ── divider ── */
+        .divider {
+          border: none;
+          border-top: 1px solid #2a0000;
+          margin: 1.2rem 0;
         }
-        .input {
-          width: 100%;
+
+        /* ── form ── */
+        .section-label {
+          font-size: 0.6rem;
+          letter-spacing: 0.2em;
+          color: #661100;
+          margin-bottom: 1.2rem;
+        }
+
+        .field { margin-bottom: 1.1rem; }
+        .field-label {
+          display: block;
+          font-size: 0.62rem;
+          letter-spacing: 0.2em;
+          color: #882200;
+          margin-bottom: 0.35rem;
+        }
+        .field-row {
+          display: flex;
+          align-items: center;
+          border: 1px solid #330000;
+          background: #0a0000;
+          padding: 0 0.6rem;
+        }
+        .field-row:focus-within {
+          border-color: #cc2200;
+        }
+        .field-prefix {
+          font-size: 0.85rem;
+          color: #551100;
+          margin-right: 0.4rem;
+          user-select: none;
+          flex-shrink: 0;
+        }
+        .field-input {
+          flex: 1;
           background: transparent;
           border: none;
-          border-bottom: 1px solid #00ff4155;
-          color: #00ff41;
-          font-family: 'Share Tech Mono', monospace;
-          font-size: 1rem;
-          padding: 0.3rem 0;
           outline: none;
-          transition: border-color 0.2s;
-          caret-color: #00ff41;
+          color: #ff4422;
+          font-family: 'Share Tech Mono', monospace;
+          font-size: 0.9rem;
+          padding: 0.5rem 0;
+          caret-color: #cc2200;
         }
-        .input:focus { border-bottom-color: #00ff41; }
+        .field-input::placeholder { color: #441100; }
 
         .btn {
           width: 100%;
-          margin-top: 0.5rem;
-          padding: 0.7rem;
-          background: transparent;
-          border: 1px solid #00ff41;
-          color: #00ff41;
+          margin-top: 0.4rem;
+          padding: 0.65rem 1rem;
+          background: #1a0000;
+          border: 1px solid #cc2200;
+          color: #cc2200;
           font-family: 'Share Tech Mono', monospace;
-          font-size: 0.9rem;
-          letter-spacing: 0.2em;
+          font-size: 0.8rem;
+          letter-spacing: 0.3em;
           cursor: pointer;
-          transition: background 0.2s, box-shadow 0.2s;
-        }
-        .btn:hover {
-          background: rgba(0,255,65,0.08);
-          box-shadow: 0 0 10px rgba(0,255,65,0.3);
-        }
-
-        .error {
-          color: #ff3300;
-          font-size: 0.7rem;
-          letter-spacing: 0.1em;
-          margin-top: 0.8rem;
+          transition: background 0.15s;
           text-align: center;
-          text-shadow: 0 0 6px #ff3300;
+        }
+        .btn:hover { background: #2a0000; }
+        .btn:active { background: #330000; }
+
+        .error-line {
+          margin-top: 0.9rem;
+          font-size: 0.7rem;
+          color: #ff2200;
+          letter-spacing: 0.1em;
         }
 
-        .shake { animation: shake 0.5s; }
+        .shake { animation: shake 0.45s; }
         @keyframes shake {
           0%,100%{transform:translateX(0)}
-          20%{transform:translateX(-8px)}
-          40%{transform:translateX(8px)}
-          60%{transform:translateX(-6px)}
-          80%{transform:translateX(6px)}
+          20%{transform:translateX(-7px)}
+          40%{transform:translateX(7px)}
+          60%{transform:translateX(-5px)}
+          80%{transform:translateX(5px)}
         }
 
-        .footer {
-          margin-top: 1.5rem;
-          border-top: 1px solid #00ff4122;
-          padding-top: 0.8rem;
+        /* ── footer strip ── */
+        .panel-footer {
+          border-top: 1px solid #220000;
+          background: #0c0000;
+          padding: 0.5rem 1.4rem;
+          display: flex;
+          justify-content: space-between;
+          font-size: 0.58rem;
+          color: #440000;
+          letter-spacing: 0.1em;
+        }
+
+        /* ── flag ── */
+        .flag-section { padding: 0.5rem 0 1rem; }
+        .flag-status {
+          font-size: 0.7rem;
+          color: #882200;
+          letter-spacing: 0.15em;
+          margin-bottom: 1.2rem;
+        }
+        .flag-label {
           font-size: 0.6rem;
-          color: #00ff4144;
-          text-align: center;
-          letter-spacing: 0.12em;
-        }
-
-        /* Flag */
-        .flag-box {
-          text-align: center;
-          padding: 1rem 0;
-        }
-        .flag-title {
-          font-family: 'VT323', monospace;
-          font-size: 2rem;
-          color: #00ff41;
-          text-shadow: 0 0 15px #00ff41;
-          margin-bottom: 1rem;
+          color: #661100;
+          letter-spacing: 0.2em;
+          margin-bottom: 0.4rem;
         }
         .flag-value {
-          display: inline-block;
-          background: rgba(0,255,65,0.07);
-          border: 1px solid #00ff41;
-          padding: 0.6rem 1rem;
+          display: block;
+          padding: 0.7rem 0.8rem;
+          background: #0a0000;
+          border: 1px solid #cc2200;
+          color: #ff4422;
           font-size: 1rem;
-          color: #00ff41;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.06em;
           word-break: break-all;
-          box-shadow: 0 0 20px rgba(0,255,65,0.2);
         }
-        .flag-msg {
+        .flag-note {
           margin-top: 1rem;
-          font-size: 0.7rem;
-          color: #00ff4199;
-          letter-spacing: 0.15em;
-        }
-        .pulse { animation: pulse 2s ease-in-out infinite; }
-        @keyframes pulse {
-          0%,100%{box-shadow:0 0 15px rgba(0,255,65,0.2);}
-          50%{box-shadow:0 0 40px rgba(0,255,65,0.5);}
+          font-size: 0.62rem;
+          color: #551100;
+          letter-spacing: 0.12em;
         }
       `}</style>
 
-      <div className={`root${glitch ? " glitch" : ""}`}>
-        {/* Moving scanline */}
-        <div className="scanline" style={{ top: `${scanLine}%` }} />
+      <div className="page">
 
-        <div className={`container${shake ? " shake" : ""}`}>
-          <div className="header">
-            <div className="logo">☪ AL-QAEDA SECURE NODE ☪</div>
-            <div className="subtitle">
-              INTERNAL OPERATIONS TERMINAL — CLASSIFIED TS/SCI
-            </div>
+        <div className="topbar">
+          <span>NODE: 192.168.0.1</span>
+          <span>ENC: AES-256-GCM</span>
+          <span>SESSION: ACTIVE</span>
+          <span>UTC 03:17:44</span>
+        </div>
+
+        <div className={`panel${shake ? " shake" : ""}`}>
+
+          {/* Header */}
+          <div className="panel-header">
+            <div className="panel-header-dot" />
+            <span className="panel-title">PHANTOM CELL — SECURE TERMINAL</span>
+            <span className="panel-classify">TS/SCI // NOFORN</span>
           </div>
 
-          {phase === "boot" && (
-            <div>
-              {displayedLines.map((line, i) => (
-                <div key={i} className="boot-line">
-                  &gt; {line}
+          {/* Body */}
+          <div className="panel-body">
+
+            {phase === "boot" && (
+              <div>
+                {displayedLines.map((line, i) => {
+                  const cls = line.startsWith("[WARN]") ? "warn" : line.startsWith("[SYS]") ? "sys" : "";
+                  return (
+                    <div key={i} className={`boot-line ${cls}`}>{line}</div>
+                  );
+                })}
+                {bootIndex < BOOT_LINES.length && (
+                  <div className="boot-line">
+                    {BOOT_LINES[bootIndex]?.slice(0, 6)}<span className="cursor" />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {phase === "login" && (
+              <form onSubmit={handleLogin} autoComplete="off">
+                <div className="section-label">// IDENTITY VERIFICATION REQUIRED</div>
+
+                <div className="field">
+                  <label className="field-label">OPERATIVE ID</label>
+                  <div className="field-row">
+                    <span className="field-prefix">&gt;</span>
+                    <input
+                      className="field-input"
+                      type="text"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="codename"
+                      spellCheck={false}
+                      autoComplete="off"
+                    />
+                  </div>
                 </div>
-              ))}
-              <div className="boot-line cursor" />
-            </div>
-          )}
 
-          {phase === "login" && (
-            <form onSubmit={handleLogin} autoComplete="off">
-              <div className="field">
-                <label className="label">OPERATIVE ID</label>
-                <input
-                  className="input"
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="enter operative codename"
-                  spellCheck={false}
-                  autoComplete="off"
-                />
-              </div>
-              <div className="field">
-                <label className="label">PASSPHRASE</label>
-                <input
-                  className="input"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="enter decrypted passphrase"
-                  autoComplete="off"
-                />
-              </div>
-              <button type="submit" className="btn">
-                [ AUTHENTICATE ]
-              </button>
-              {error && <div className="error">{error}</div>}
-              <div className="footer">
-                ALL CONNECTIONS LOGGED · UNAUTHORIZED ACCESS PROSECUTED UNDER
-                MILITARY LAW
-                <br />
-                NODE: 192.168.0.1 · ENCRYPTION: AES-256 · SESSION EXPIRES: 0300
-                UTC
-              </div>
-            </form>
-          )}
+                <div className="field">
+                  <label className="field-label">PASSPHRASE</label>
+                  <div className="field-row">
+                    <span className="field-prefix">&gt;</span>
+                    <input
+                      className="field-input"
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="decrypted key"
+                      autoComplete="off"
+                    />
+                  </div>
+                </div>
 
-          {phase === "flag" && (
-            <div className="flag-box pulse">
-              <div className="flag-title">✓ ACCESS GRANTED</div>
-              <div
-                style={{
-                  marginBottom: "1rem",
-                  fontSize: "0.75rem",
-                  color: "#00ff4199",
-                  letterSpacing: "0.15em",
-                }}
-              >
-                WELCOME, OPERATIVE. MISSION BRIEFING UNLOCKED.
+                <button type="submit" className="btn">AUTHENTICATE</button>
+
+                {error && <div className="error-line">{error}</div>}
+              </form>
+            )}
+
+            {phase === "flag" && (
+              <div className="flag-section">
+                <div className="flag-status">// ACCESS GRANTED — IDENTITY CONFIRMED</div>
+                <hr className="divider" />
+                <div className="flag-label">MISSION FLAG — SUBMIT TO HANDLER</div>
+                <span className="flag-value">{flag}</span>
+                <div className="flag-note">
+                  &gt; Debrief scheduled. Destroy credentials after use.
+                </div>
               </div>
-              <div className="flag-value">{FLAG}</div>
-              <div className="flag-msg">
-                SUBMIT THIS FLAG TO YOUR HANDLER. ALLAHU AKBAR.
-              </div>
-            </div>
-          )}
+            )}
+
+          </div>
+
+          {/* Footer */}
+          <div className="panel-footer">
+            <span>ALL ACTIVITY LOGGED</span>
+            <span>UNAUTHORIZED ACCESS IS A FEDERAL OFFENSE</span>
+          </div>
+
         </div>
+
+        <div className="topbar" style={{ marginTop: "0.5rem", marginBottom: 0 }}>
+          <span>PHANTOM NETWORK INTERFACE v3.7</span>
+          <span>© CLASSIFIED</span>
+        </div>
+
       </div>
     </>
   );
