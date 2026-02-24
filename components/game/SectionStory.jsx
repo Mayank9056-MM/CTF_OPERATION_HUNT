@@ -1,194 +1,313 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Card } from '@/components/ui/card';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 
 const SECTION_STORIES = {
   A: {
-    title: 'PHASE I: THE ATTACK',
-    subtitle: 'September 11, 2001',
-    story: [
-      'The investigation begins with the incident that started the largest manhunt in history.',
-      'Before identifying the suspects, you must confirm the event that triggered the global response.',
-      'Every detail matters. Every piece of evidence counts.',
-      'Your mission: Reconstruct the attack using open-source intelligence.',
-    ],
+    title: 'PHASE I',
+    codename: 'THE ATTACK',
+    classification: 'TOP SECRET // SI',
+    date: 'SEPTEMBER 11, 2001 — 08:46 EDT',
+    location: 'NEW YORK, NY / ARLINGTON, VA / SHANKSVILLE, PA',
     color: 'green',
+    accentHex: '#4ade80',
+    lines: [
+      {
+        type: 'stat',
+        label: 'AIRCRAFT HIJACKED',
+        value: '4',
+      },
+      {
+        type: 'stat',
+        label: 'AMERICAN LIVES LOST',
+        value: '2,977',
+      },
+      {
+        type: 'stat',
+        label: 'OPERATIVES IDENTIFIED',
+        value: '19',
+      },
+      {
+        type: 'text',
+        content:
+          'At 8:46 AM, American Airlines Flight 11 struck the North Tower of the World Trade Center.',
+      },
+      {
+        type: 'text',
+        content:
+          'Within 102 minutes, both towers had collapsed. The Pentagon was burning. A field in Pennsylvania held wreckage.',
+      },
+      {
+        type: 'text',
+        content:
+          'The world demanded answers. One name surfaced from the intelligence chatter.',
+      },
+      {
+        type: 'callout',
+        content: 'Your investigation begins here. Establish the facts. Verify the record.',
+      },
+    ],
+    cta: 'BEGIN INVESTIGATION',
   },
   B: {
-    title: 'PHASE II: THE HUNT',
-    subtitle: 'The Trail Goes Cold',
-    story: [
-      'The target has vanished into the mountains.',
-      'No phone calls. No internet. No banking trail.',
-      'Coalition forces scour remote regions. Intelligence agencies monitor every channel.',
-      'But one man understands: If you leave data, you leave a trail.',
-      'Your mission: Track the digital breadcrumbs.',
-    ],
+    title: 'PHASE II',
+    codename: 'THE HUNT',
+    classification: 'TOP SECRET // SI // NOFORN',
+    date: '2001–2010 — THE DECADE OF PURSUIT',
+    location: 'TORA BORA, AFGHANISTAN → FATA, PAKISTAN',
     color: 'orange',
+    accentHex: '#fb923c',
+    lines: [
+      {
+        type: 'text',
+        content:
+          'The target escaped Tora Bora in December 2001. After that — nothing. No phone calls. No bank transfers. No digital footprint.',
+      },
+      {
+        type: 'text',
+        content:
+          'The CIA assembled a dedicated unit: Alec Station. Analysts pored over intercepted communications, satellite imagery, and human intelligence.',
+      },
+      {
+        type: 'quote',
+        source: 'CIA FIELD REPORT, 2003',
+        content:
+          '"He has gone completely dark. We believe he is communicating exclusively through physical couriers."',
+      },
+      {
+        type: 'text',
+        content:
+          'One courier alias kept surfacing in interrogations: al-Kuwaiti. Detainees mentioned his name — then went silent.',
+      },
+      {
+        type: 'callout',
+        content: 'Follow the digital trail. The target left breadcrumbs he didn\'t know about.',
+      },
+    ],
+    cta: 'TRACK THE TARGET',
   },
   C: {
-    title: 'FINAL MISSION: THE COMPOUND',
-    subtitle: 'May 2, 2011',
-    story: [
-      'For nearly a decade, the world searched for a ghost.',
-      'Then, a single courier made one mistake.',
-      'Surveillance teams tracked him to a mysterious compound.',
-      'No internet. No phone lines. Burns its own trash.',
-      'Your mission: Verify the location. Confirm the identity. Complete the operation.',
-    ],
+    title: 'FINAL MISSION',
+    codename: 'THE COMPOUND',
+    classification: 'TOP SECRET // GAMMA // CODEWORD',
+    date: 'AUGUST 2010 — ABBOTTABAD, PAKISTAN',
+    location: '34°10\'09″N 73°14′33″E — 800M FROM PMA KAKUL',
     color: 'red',
+    accentHex: '#f87171',
+    lines: [
+      {
+        type: 'text',
+        content:
+          'In August 2010, surveillance teams tracked al-Kuwaiti to a compound in Abbottabad, Pakistan.',
+      },
+      {
+        type: 'stat',
+        label: 'COMPOUND WALL HEIGHT',
+        value: '5.5M',
+      },
+      {
+        type: 'stat',
+        label: 'DISTANCE FROM MILITARY ACADEMY',
+        value: '0.8KM',
+      },
+      {
+        type: 'quote',
+        source: 'CIA ANALYST MEMO, SEPTEMBER 2010',
+        content:
+          '"This compound was built for security, not comfort. It burns its own trash. No internet. No phone lines. This is not normal."',
+      },
+      {
+        type: 'text',
+        content:
+          'President Obama received the briefing on February 24, 2011. By March, four operation plans were on the table.',
+      },
+      {
+        type: 'callout',
+        content: 'Verify the location. Confirm the identity. The operation ends here.',
+      },
+    ],
+    cta: 'EXECUTE FINAL MISSION',
   },
 };
 
 export default function SectionStory({ section, onContinue }) {
-  const [displayedLines, setDisplayedLines] = useState([]);
-  const [currentLineIndex, setCurrentLineIndex] = useState(0);
-  const [showContinue, setShowContinue] = useState(false);
-  const [scanlinePosition, setScanlinePosition] = useState(0);
+  const [step, setStep] = useState(0); // 0=header, then lines one by one, last=cta
+  const [visible, setVisible] = useState([]);
+  const [showCta, setShowCta] = useState(false);
+  const [scanY, setScanY] = useState(0);
+  const canvasRef = useRef(null);
+  const animFrameRef = useRef(null);
+  const data = SECTION_STORIES[section];
+  const totalLines = data.lines.length;
 
-  const storyData = SECTION_STORIES[section];
-
-  // Scanline effect
+  // CRT noise
   useEffect(() => {
-    const interval = setInterval(() => {
-      setScanlinePosition(prev => prev >= 100 ? 0 : prev + 1);
-    }, 30);
-    return () => clearInterval(interval);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const draw = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const img = ctx.createImageData(canvas.width, canvas.height);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.random() * 255;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+        img.data[i + 3] = Math.random() * 12;
+      }
+      ctx.putImageData(img, 0, 0);
+      animFrameRef.current = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(animFrameRef.current);
   }, []);
 
-  // Type out story lines
+  // Scanline
   useEffect(() => {
-    if (currentLineIndex < storyData.story.length) {
-      const timer = setTimeout(() => {
-        setDisplayedLines(prev => [...prev, storyData.story[currentLineIndex]]);
-        setCurrentLineIndex(prev => prev + 1);
-      }, 800);
-      return () => clearTimeout(timer);
-    } else {
-      // All lines shown, show continue button after delay
-      const timer = setTimeout(() => {
-        setShowContinue(true);
-      }, 500);
-      return () => clearTimeout(timer);
+    const t = setInterval(() => setScanY(p => (p >= 100 ? 0 : p + 0.8)), 20);
+    return () => clearInterval(t);
+  }, []);
+
+  // Sequence lines
+  useEffect(() => {
+    if (visible.length >= totalLines) {
+      setTimeout(() => setShowCta(true), 600);
+      return;
     }
-  }, [currentLineIndex, storyData.story]);
+    const delay = visible.length === 0 ? 600 : 900;
+    const t = setTimeout(() => {
+      setVisible(p => [...p, data.lines[p.length]]);
+    }, delay);
+    return () => clearTimeout(t);
+  }, [visible, totalLines, data.lines]);
+
+  const accent = data.accentHex;
+  const colorClass = {
+    green: { text: 'text-green-400', border: 'border-green-500/40', dim: 'text-green-600', bg: 'bg-green-500/10' },
+    orange: { text: 'text-orange-400', border: 'border-orange-500/40', dim: 'text-orange-600', bg: 'bg-orange-500/10' },
+    red: { text: 'text-red-400', border: 'border-red-500/40', dim: 'text-red-600', bg: 'bg-red-500/10' },
+  }[data.color];
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black flex items-center justify-center overflow-hidden">
-      {/* Scanline effect */}
+    <div className="fixed inset-0 z-[150] bg-black flex items-start justify-center overflow-y-auto">
+      {/* CRT canvas */}
+      <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none" style={{ opacity: 0.06, mixBlendMode: 'screen', zIndex: 0 }} />
+
+      {/* Scanlines */}
+      <div className="fixed inset-0 pointer-events-none" style={{ background: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px)', zIndex: 1 }} />
+
+      {/* Moving scan */}
       <div
-        className="fixed inset-0 pointer-events-none opacity-10"
+        className="fixed inset-0 pointer-events-none"
         style={{
-          background: `linear-gradient(to bottom, transparent ${scanlinePosition}%, rgba(34, 197, 94, 0.5) ${scanlinePosition}%, rgba(34, 197, 94, 0.5) ${scanlinePosition + 1}%, transparent ${scanlinePosition + 1}%)`,
+          background: `linear-gradient(to bottom, transparent ${scanY - 1}%, rgba(${data.color === 'green' ? '74,222,128' : data.color === 'orange' ? '251,146,60' : '248,113,113'},0.04) ${scanY}%, transparent ${scanY + 1}%)`,
+          zIndex: 2,
         }}
       />
 
-      {/* Grid background */}
-      <div className="fixed inset-0 opacity-[0.05]">
-        <div
-          className="w-full h-full"
-          style={{
-            backgroundImage: `
-              linear-gradient(rgba(34, 197, 94, 0.5) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(34, 197, 94, 0.5) 1px, transparent 1px)
-            `,
-            backgroundSize: '30px 30px',
-          }}
-        />
-      </div>
+      {/* Vignette */}
+      <div className="fixed inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.7) 100%)', zIndex: 3 }} />
 
       {/* Content */}
-      <div className="relative z-10 w-full max-w-4xl px-6">
-        <Card className={`border-2 ${
-          storyData.color === 'green' ? 'border-green-500/40' :
-          storyData.color === 'orange' ? 'border-orange-500/40' :
-          'border-red-500/40'
-        } bg-black/90 backdrop-blur-sm p-8 md:p-12`}>
-          {/* Header */}
-          <div className="border-b border-green-500/30 pb-6 mb-8">
-            <div className="flex items-center gap-3 mb-3">
-              <div className={`w-3 h-3 rounded-full ${
-                storyData.color === 'green' ? 'bg-green-500' :
-                storyData.color === 'orange' ? 'bg-orange-500' :
-                'bg-red-500'
-              } animate-pulse`} />
-              <span className={`text-xs font-bold tracking-widest ${
-                storyData.color === 'green' ? 'text-green-500' :
-                storyData.color === 'orange' ? 'text-orange-500' :
-                'text-red-500'
-              }`}>
-                OPERATION HUNT
-              </span>
+      <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12 min-h-screen flex flex-col justify-center">
+
+        {/* Top badge */}
+        <div className="flex items-center gap-3 mb-6 sm:mb-8" style={{ animation: 'storyFadeUp 0.5s ease-out' }}>
+          <div className={`w-2 h-2 rounded-full ${data.color === 'green' ? 'bg-green-400' : data.color === 'orange' ? 'bg-orange-400' : 'bg-red-400'} animate-pulse`} />
+          <span className={`font-mono text-xs tracking-widest ${colorClass.dim}`}>{data.classification}</span>
+          <div className="flex-1 h-px" style={{ background: `${accent}30` }} />
+        </div>
+
+        {/* Title block */}
+        <div className="mb-6 sm:mb-8" style={{ animation: 'storyFadeUp 0.5s ease-out 0.1s both' }}>
+          <div className={`font-mono text-xs sm:text-sm tracking-[0.3em] mb-1 ${colorClass.dim}`}>{data.title}</div>
+          <h1
+            className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-none mb-3"
+            style={{ color: accent, textShadow: `0 0 40px ${accent}60` }}
+          >
+            {data.codename}
+          </h1>
+          <div className="font-mono space-y-0.5">
+            <div className={`text-xs ${colorClass.dim}`}>{data.date}</div>
+            <div className={`text-xs ${colorClass.dim} opacity-60`}>{data.location}</div>
+          </div>
+        </div>
+
+        {/* Divider */}
+        <div className="flex items-center gap-3 mb-6 sm:mb-8" style={{ animation: 'storyFadeUp 0.5s ease-out 0.2s both' }}>
+          <div className="h-px flex-1" style={{ background: `linear-gradient(to right, ${accent}50, transparent)` }} />
+          <span className="font-mono text-xs tracking-widest" style={{ color: accent }}>◆</span>
+          <div className="h-px flex-1" style={{ background: `linear-gradient(to left, ${accent}50, transparent)` }} />
+        </div>
+
+        {/* Story lines */}
+        <div className="space-y-4 sm:space-y-5 mb-8">
+          {visible.map((line, i) => (
+            <div key={i} style={{ animation: 'storyFadeUp 0.5s ease-out both' }}>
+              {line.type === 'text' && (
+                <p className="font-mono text-sm sm:text-base text-green-200/80 leading-relaxed">
+                  {line.content}
+                </p>
+              )}
+              {line.type === 'stat' && (
+                <div className="flex items-baseline gap-4">
+                  <div className="text-3xl sm:text-4xl font-black" style={{ color: accent, textShadow: `0 0 20px ${accent}60` }}>
+                    {line.value}
+                  </div>
+                  <div className={`font-mono text-xs tracking-widest ${colorClass.dim}`}>{line.label}</div>
+                </div>
+              )}
+              {line.type === 'quote' && (
+                <div className={`border-l-2 pl-4 ${colorClass.border}`}>
+                  <p className="font-mono text-xs sm:text-sm text-green-300/70 italic leading-relaxed mb-1">
+                    {line.content}
+                  </p>
+                  <span className={`font-mono text-xs ${colorClass.dim}`}>— {line.source}</span>
+                </div>
+              )}
+              {line.type === 'callout' && (
+                <div className={`border ${colorClass.border} ${colorClass.bg} p-3 sm:p-4`}>
+                  <div className="flex items-start gap-3">
+                    <span style={{ color: accent }} className="font-mono text-xs mt-0.5">▶</span>
+                    <p className="font-mono text-xs sm:text-sm" style={{ color: accent }}>
+                      {line.content}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
-            <h1 className={`text-3xl md:text-4xl font-bold mb-2 ${
-              storyData.color === 'green' ? 'text-green-400' :
-              storyData.color === 'orange' ? 'text-orange-400' :
-              'text-red-400'
-            }`}>
-              {storyData.title}
-            </h1>
-            <p className="text-green-600 text-lg font-mono">{storyData.subtitle}</p>
-          </div>
+          ))}
+        </div>
 
-          {/* Story Lines */}
-          <div className="space-y-6 mb-8 min-h-[200px]">
-            {displayedLines.map((line, idx) => (
-              <div
-                key={idx}
-                className="text-green-300 text-base md:text-lg leading-relaxed font-mono"
-                style={{
-                  animation: 'fadeInUp 0.5s ease-out',
-                }}
-              >
-                {line}
-              </div>
-            ))}
-          </div>
-
-          {/* Continue Button */}
-          {showContinue && (
-            <div
-              className="text-center"
+        {/* CTA */}
+        {showCta && (
+          <div style={{ animation: 'storyFadeUp 0.5s ease-out both' }}>
+            <button
+              onClick={onContinue}
+              className="group relative w-full sm:w-auto font-mono font-bold text-sm tracking-widest px-8 sm:px-12 py-3 sm:py-4 border-2 transition-all duration-300 overflow-hidden"
               style={{
-                animation: 'fadeIn 0.5s ease-out',
+                borderColor: accent,
+                color: accent,
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.background = `${accent}15`;
+                e.currentTarget.style.boxShadow = `0 0 30px ${accent}30`;
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.background = 'transparent';
+                e.currentTarget.style.boxShadow = 'none';
               }}
             >
-              <Button
-                onClick={onContinue}
-                className={`px-8 py-6 text-lg font-bold ${
-                  storyData.color === 'green' ? 'bg-green-600 hover:bg-green-700' :
-                  storyData.color === 'orange' ? 'bg-orange-600 hover:bg-orange-700' :
-                  'bg-red-600 hover:bg-red-700'
-                } text-white`}
-              >
-                BEGIN INVESTIGATION →
-              </Button>
-            </div>
-          )}
-        </Card>
+              <span className="relative z-10">{data.cta} →</span>
+            </button>
+          </div>
+        )}
       </div>
 
       <style jsx>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
+        @keyframes storyFadeUp {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
         }
       `}</style>
     </div>

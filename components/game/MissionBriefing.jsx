@@ -1,253 +1,274 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Card } from '@/components/ui/card';
+import React, { useState, useEffect, useRef } from 'react';
+
+const BOOT_LINES = [
+  { text: 'DARKNET NODE 7-ALPHA ESTABLISHING...', delay: 0 },
+  { text: 'ROUTING THROUGH CLASSIFIED RELAY...', delay: 350 },
+  { text: 'TLS 1.3 HANDSHAKE COMPLETE', delay: 700 },
+  { text: 'DECRYPTING PERSONNEL FILE...', delay: 1050 },
+  { text: 'BIOMETRIC VERIFICATION: PASS', delay: 1400 },
+  { text: 'CLEARANCE: ULTRA // COMPARTMENT: NEPTUNE', delay: 1750 },
+  { text: 'ACCESS GRANTED. WELCOME, AGENT.', delay: 2100, highlight: true },
+];
+
+const TRANSMISSION_LINES = [
+  { text: 'FROM: DIRECTOR, NATIONAL COUNTERTERRORISM CENTER', delay: 0 },
+  { text: 'TO: FIELD OPERATIVE [CLASSIFIED]', delay: 200 },
+  { text: 'CLASSIFICATION: TOP SECRET // SI // NOFORN', delay: 400 },
+  { text: 'DATE-TIME: 110901Z SEP 01', delay: 600 },
+];
 
 export default function MissionBriefing({ onComplete, userFirstName = 'Agent' }) {
-  const [stage, setStage] = useState(0);
-  const [bootText, setBootText] = useState([]);
-  const [briefingText, setBriefingText] = useState('');
-  const [phaseText, setPhaseText] = useState('');
-  const [showFinalReveal, setShowFinalReveal] = useState(false);
-  const [scanlinePosition, setScanlinePosition] = useState(0);
+  const [phase, setPhase] = useState('boot'); // boot | static | transmission | brief | reveal
+  const [visibleBootLines, setVisibleBootLines] = useState([]);
+  const [visibleTransLines, setVisibleTransLines] = useState([]);
+  const [typedText, setTypedText] = useState('');
+  const [showCursor, setShowCursor] = useState(true);
+  const [glitchActive, setGlitchActive] = useState(false);
+  const [noiseOpacity, setNoiseOpacity] = useState(0.08);
+  const canvasRef = useRef(null);
+  const animFrameRef = useRef(null);
 
-  // Boot sequence messages
-  const bootSequence = [
-    'SECURE NETWORK INITIALIZING...',
-    'MILITARY ENCRYPTION PROTOCOL ENGAGED...',
-    'VERIFYING CLEARANCE...',
-    'CLEARANCE LEVEL: ALPHA',
-    'ACCESS GRANTED.',
-  ];
+  const missionText = `Agent ${userFirstName}.
 
-  // Mission briefing text
-  const missionBrief = `Agent ${userFirstName}...
+What you are about to see is classified at the highest level.
 
-At 0400 hours, global surveillance detected abnormal encrypted traffic across multiple nodes.
+On the morning of September 11th, 2001, the world changed forever. Nineteen operatives executed the deadliest attack on American soil in history.
 
-Intelligence suggests hostile actors are transmitting classified payloads.
+The man behind it vanished.
 
-Your objective is clear.
+For nearly a decade, the most sophisticated intelligence apparatus ever assembled hunted a ghost across the mountains of Afghanistan and Pakistan.
 
-Penetrate the network. Decrypt the layers. Neutralize the threat.`;
+One courier. One mistake. One compound.
 
-  // Phase information
-  const phaseInfo = `MISSION PHASE: RECONNAISSANCE
-PRIMARY TARGET: SECTION A
-STATUS: ACTIVE`;
+Your mission: reconstruct the hunt using open-source intelligence.
+Every flag you capture brings us closer to the truth.
 
-  // Scanline effect
+The operation begins now.`;
+
+  // CRT canvas noise
   useEffect(() => {
-    const interval = setInterval(() => {
-      setScanlinePosition(prev => prev >= 100 ? 0 : prev + 1);
-    }, 30);
-    return () => clearInterval(interval);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let frame = 0;
+
+    const drawNoise = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const imageData = ctx.createImageData(canvas.width, canvas.height);
+      const data = imageData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const v = Math.random() * 255;
+        data[i] = data[i + 1] = data[i + 2] = v;
+        data[i + 3] = Math.random() * 20;
+      }
+      ctx.putImageData(imageData, 0, 0);
+      frame++;
+      animFrameRef.current = requestAnimationFrame(drawNoise);
+    };
+
+    drawNoise();
+    return () => cancelAnimationFrame(animFrameRef.current);
   }, []);
 
-  // Stage 1: Boot sequence (instant appearance, one by one)
+  // Cursor blink
   useEffect(() => {
-    if (stage === 0) {
-      let currentIndex = 0;
-      const bootInterval = setInterval(() => {
-        if (currentIndex < bootSequence.length) {
-          setBootText(prev => [...prev, bootSequence[currentIndex]]);
-          currentIndex++;
-        } else {
-          clearInterval(bootInterval);
-          setTimeout(() => setStage(1), 800);
-        }
-      }, 300);
-      return () => clearInterval(bootInterval);
-    }
-  }, [stage]);
+    const t = setInterval(() => setShowCursor(p => !p), 530);
+    return () => clearInterval(t);
+  }, []);
 
-  // Stage 2: Typewriter effect for mission brief
+  // Random glitch
   useEffect(() => {
-    if (stage === 1) {
-      let currentIndex = 0;
-      const typeInterval = setInterval(() => {
-        if (currentIndex < missionBrief.length) {
-          setBriefingText(missionBrief.slice(0, currentIndex + 1));
-          currentIndex++;
-        } else {
-          clearInterval(typeInterval);
-          setTimeout(() => setStage(2), 500);
-        }
-      }, 30); // 30ms per character for smooth typing
-      return () => clearInterval(typeInterval);
-    }
-  }, [stage]);
+    const glitch = () => {
+      setGlitchActive(true);
+      setTimeout(() => setGlitchActive(false), 120 + Math.random() * 80);
+    };
+    const t = setInterval(glitch, 3000 + Math.random() * 4000);
+    return () => clearInterval(t);
+  }, []);
 
-  // Stage 3: Phase info (instant)
+  // Phase: boot
   useEffect(() => {
-    if (stage === 2) {
-      setPhaseText(phaseInfo);
-      setTimeout(() => setStage(3), 1500);
-    }
-  }, [stage]);
-
-  // Stage 4: Final reveal
-  useEffect(() => {
-    if (stage === 3) {
-      setShowFinalReveal(true);
+    if (phase !== 'boot') return;
+    BOOT_LINES.forEach(({ text, delay, highlight }) => {
       setTimeout(() => {
-        onComplete?.();
-      }, 2000);
-    }
-  }, [stage, onComplete]);
+        setVisibleBootLines(p => [...p, { text, highlight }]);
+      }, delay);
+    });
+    setTimeout(() => setPhase('static'), 2600);
+  }, [phase]);
+
+  // Phase: static flash
+  useEffect(() => {
+    if (phase !== 'static') return;
+    setNoiseOpacity(0.6);
+    setTimeout(() => {
+      setNoiseOpacity(0.08);
+      setPhase('transmission');
+    }, 400);
+  }, [phase]);
+
+  // Phase: transmission header
+  useEffect(() => {
+    if (phase !== 'transmission') return;
+    TRANSMISSION_LINES.forEach(({ text, delay }) => {
+      setTimeout(() => {
+        setVisibleTransLines(p => [...p, text]);
+      }, delay);
+    });
+    setTimeout(() => setPhase('brief'), 1400);
+  }, [phase]);
+
+  // Phase: typewriter
+  useEffect(() => {
+    if (phase !== 'brief') return;
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < missionText.length) {
+        setTypedText(missionText.slice(0, i + 1));
+        i++;
+      } else {
+        clearInterval(interval);
+        setTimeout(() => setPhase('reveal'), 800);
+      }
+    }, 22);
+    return () => clearInterval(interval);
+  }, [phase]);
+
+  // Phase: reveal → auto complete
+  useEffect(() => {
+    if (phase !== 'reveal') return;
+    const t = setTimeout(() => {
+      onComplete?.();
+    }, 3200);
+    return () => clearTimeout(t);
+  }, [phase, onComplete]);
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black flex items-center justify-center overflow-hidden">
-      {/* Scanline effect */}
+    <div className="fixed inset-0 z-[200] bg-black flex items-center justify-center overflow-hidden select-none">
+      {/* CRT noise canvas */}
+      <canvas
+        ref={canvasRef}
+        className="fixed inset-0 pointer-events-none"
+        style={{ opacity: noiseOpacity, transition: 'opacity 0.3s', mixBlendMode: 'screen' }}
+      />
+
+      {/* Scanlines overlay */}
       <div
-        className="fixed inset-0 pointer-events-none opacity-10"
+        className="fixed inset-0 pointer-events-none"
         style={{
-          background: `linear-gradient(to bottom, transparent ${scanlinePosition}%, rgba(34, 197, 94, 0.5) ${scanlinePosition}%, rgba(34, 197, 94, 0.5) ${scanlinePosition + 1}%, transparent ${scanlinePosition + 1}%)`,
+          background: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px)',
+          zIndex: 1,
         }}
       />
 
-      {/* Grid background */}
-      <div className="fixed inset-0 opacity-[0.05]">
+      {/* Vignette */}
+      <div
+        className="fixed inset-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.85) 100%)',
+          zIndex: 2,
+        }}
+      />
+
+      {/* Glitch overlay */}
+      {glitchActive && (
         <div
-          className="w-full h-full"
+          className="fixed inset-0 pointer-events-none"
           style={{
-            backgroundImage: `
-              linear-gradient(rgba(34, 197, 94, 0.5) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(34, 197, 94, 0.5) 1px, transparent 1px)
-            `,
-            backgroundSize: '30px 30px',
+            background: 'rgba(0, 255, 80, 0.04)',
+            transform: `translateX(${(Math.random() - 0.5) * 8}px)`,
+            zIndex: 3,
           }}
         />
-      </div>
+      )}
 
-      {/* Content */}
-      <div className="relative z-10 w-full max-w-4xl px-6">
-        {/* Boot Sequence */}
-        {stage === 0 && (
-          <div className="space-y-2">
-            {bootText.map((text, idx) => (
+      {/* Main content */}
+      <div className="relative z-10 w-full max-w-3xl mx-auto px-4 sm:px-8">
+
+        {/* BOOT PHASE */}
+        {(phase === 'boot' || (phase !== 'transmission' && phase !== 'brief' && phase !== 'reveal' && visibleBootLines.length > 0 && phase === 'static')) && (
+          <div className="font-mono space-y-1.5">
+            {visibleBootLines.map((line, i) => (
               <div
-                key={idx}
-                className={`text-green-400 font-mono text-sm md:text-base ${
-                  idx === bootText.length - 1 ? 'text-green-300 font-bold' : ''
-                }`}
-                style={{
-                  animation: 'fadeIn 0.2s ease-in',
-                }}
+                key={i}
+                className={`text-xs sm:text-sm leading-relaxed ${line.highlight ? 'text-green-300 font-bold tracking-widest' : 'text-green-600'}`}
+                style={{ animation: 'termFadeIn 0.15s ease-out' }}
               >
-                {'>'} {text}
+                <span className="text-green-800 mr-2">{String(i).padStart(2, '0')}.</span>
+                {line.text}
               </div>
             ))}
+            {phase === 'boot' && (
+              <div className="text-green-600 text-xs sm:text-sm mt-2">
+                <span className="text-green-400 mr-2">{'>'}</span>
+                <span className={showCursor ? 'opacity-100' : 'opacity-0'}>█</span>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Mission Brief */}
-        {stage >= 1 && (
-          <Card className="border-2 border-green-500/40 bg-black/90 backdrop-blur-sm p-8 md:p-12 mb-6">
-            <div className="space-y-6">
-              {/* Header */}
-              <div className="border-b border-green-500/30 pb-4 mb-6">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse" />
-                  <span className="text-green-500 text-xs font-bold tracking-widest">
-                    CLASSIFIED // EYES ONLY
-                  </span>
-                </div>
-                <h1 className="text-2xl md:text-3xl font-bold text-green-400">
-                  MISSION BRIEFING
-                </h1>
+        {/* TRANSMISSION + BRIEF PHASE */}
+        {(phase === 'transmission' || phase === 'brief' || phase === 'reveal') && (
+          <div className="font-mono">
+            {/* Transmission header */}
+            <div className="border border-green-900 bg-green-950/20 p-3 sm:p-4 mb-4 sm:mb-6">
+              <div className="flex items-center gap-2 mb-2 sm:mb-3">
+                <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                <span className="text-red-400 text-xs tracking-widest font-bold">● LIVE TRANSMISSION</span>
               </div>
-
-              {/* Briefing Text */}
-              <div className="text-green-300 font-mono text-sm md:text-base leading-relaxed whitespace-pre-wrap">
-                {briefingText}
-                <span className="inline-block w-2 h-4 bg-green-400 ml-1 animate-pulse" />
-              </div>
-            </div>
-          </Card>
-        )}
-
-        {/* Phase Information */}
-        {stage >= 2 && (
-          <Card className="border-2 border-orange-500/40 bg-black/90 backdrop-blur-sm p-6 mb-6">
-            <div className="space-y-3 text-orange-400 font-mono text-sm md:text-base font-bold whitespace-pre-line">
-              {phaseText.split('\n').map((line, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center gap-2"
-                  style={{
-                    animation: `slideInLeft 0.3s ease-out ${idx * 0.1}s backwards`,
-                  }}
-                >
-                  <span className="text-orange-500">▸</span>
+              {visibleTransLines.map((line, i) => (
+                <div key={i} className="text-green-700 text-xs leading-relaxed" style={{ animation: 'termFadeIn 0.2s ease-out' }}>
                   {line}
                 </div>
               ))}
             </div>
-          </Card>
-        )}
 
-        {/* Final Reveal */}
-        {showFinalReveal && (
-          <div className="text-center">
-            <div
-              className="text-6xl md:text-8xl font-bold mb-4"
-              style={{
-                animation: 'scaleIn 0.5s ease-out, glowPulse 1s ease-in-out infinite',
-              }}
-            >
-              <span className="text-green-400">MISSION</span>{' '}
-              <span className="text-orange-400">START</span>
+            {/* Divider */}
+            <div className="flex items-center gap-3 mb-4 sm:mb-6">
+              <div className="flex-1 h-px bg-green-900" />
+              <span className="text-green-800 text-xs tracking-widest">BEGIN MESSAGE</span>
+              <div className="flex-1 h-px bg-green-900" />
             </div>
-            <div className="text-green-500 text-sm animate-pulse">
-              Initializing interface...
-            </div>
+
+            {/* Mission text */}
+            {(phase === 'brief' || phase === 'reveal') && (
+              <div className="text-green-300 text-sm sm:text-base leading-relaxed sm:leading-loose whitespace-pre-wrap">
+                {typedText}
+                {phase === 'brief' && (
+                  <span className={`inline-block w-2 h-4 sm:h-5 bg-green-400 ml-0.5 align-middle ${showCursor ? 'opacity-100' : 'opacity-0'}`} />
+                )}
+              </div>
+            )}
+
+            {/* REVEAL */}
+            {phase === 'reveal' && (
+              <div className="mt-8 sm:mt-12 text-center" style={{ animation: 'missionReveal 0.6s ease-out' }}>
+                <div className="inline-block border-2 border-green-400 px-6 sm:px-12 py-3 sm:py-4 mb-4">
+                  <div className="text-2xl sm:text-4xl md:text-5xl font-black tracking-[0.2em] text-green-400"
+                    style={{ textShadow: '0 0 30px rgba(74, 222, 128, 0.8), 0 0 60px rgba(74, 222, 128, 0.4)' }}>
+                    OPERATION HUNT
+                  </div>
+                </div>
+                <div className="text-green-600 text-xs tracking-widest animate-pulse">
+                  INITIALIZING SECURE INTERFACE...
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
 
       <style jsx>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
+        @keyframes termFadeIn {
+          from { opacity: 0; transform: translateX(-4px); }
+          to { opacity: 1; transform: translateX(0); }
         }
-
-        @keyframes slideInLeft {
-          from {
-            opacity: 0;
-            transform: translateX(-20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-
-        @keyframes scaleIn {
-          from {
-            opacity: 0;
-            transform: scale(0.8);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-
-        @keyframes glowPulse {
-          0%,
-          100% {
-            text-shadow: 0 0 20px rgba(34, 197, 94, 0.5),
-              0 0 40px rgba(34, 197, 94, 0.3);
-          }
-          50% {
-            text-shadow: 0 0 30px rgba(34, 197, 94, 0.8),
-              0 0 60px rgba(34, 197, 94, 0.5);
-          }
+        @keyframes missionReveal {
+          from { opacity: 0; transform: scale(0.95) translateY(10px); }
+          to { opacity: 1; transform: scale(1) translateY(0); }
         }
       `}</style>
     </div>
