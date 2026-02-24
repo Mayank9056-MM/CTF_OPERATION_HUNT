@@ -10,6 +10,7 @@ export const useLogout = () => {
     mutationFn: logout,
     onSuccess: () => {
       queryClient.clear();
+      localStorage.removeItem("mission-briefing-seen");
       router.replace("/login");
       router.refresh();
     },

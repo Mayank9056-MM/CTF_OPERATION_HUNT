@@ -32,12 +32,6 @@ const validateEmail = (email) => {
   return emailRegex.test(email);
 };
 
-const validatePhone = (phone) => {
-  // Indian phone number: 10 digits
-  const phoneRegex = /^[6-9]\d{9}$/;
-  return phoneRegex.test(phone.replace(/\s/g, ""));
-};
-
 const validatePassword = (password) => {
   const errors = [];
 
@@ -63,7 +57,6 @@ export default function RegisterPage() {
     email: "",
     password: "",
     confirmPassword: "",
-    phone: "",
     playerType: "",
     teamName: "",
   });
@@ -148,12 +141,6 @@ export default function RegisterPage() {
       case "confirmPassword":
         if (!value) return "Please confirm your password";
         if (value !== formData.password) return "Passwords do not match";
-        return null;
-
-      case "phone":
-        if (!value.trim()) return "Phone number is required";
-        if (!validatePhone(value))
-          return "Invalid Indian phone number (10 digits)";
         return null;
 
       case "playerType":
@@ -332,11 +319,10 @@ export default function RegisterPage() {
                   onChange={(e) => handleChange("fullName", e.target.value)}
                   onBlur={() => handleBlur("fullName")}
                   disabled={isPending}
-                  className={`bg-slate-950 border ${
-                    errors.fullName && touched.fullName
+                  className={`bg-slate-950 border ${errors.fullName && touched.fullName
                       ? "border-red-500/50 focus-visible:ring-red-500"
                       : "border-green-500/50 focus-visible:ring-green-500"
-                  } text-green-400 placeholder-green-900`}
+                    } text-green-400 placeholder-green-900`}
                 />
                 {errors.fullName && touched.fullName && (
                   <p className="text-red-400 text-xs flex items-center gap-1">
@@ -362,11 +348,10 @@ export default function RegisterPage() {
                   }
                   onBlur={() => handleBlur("username")}
                   disabled={isPending}
-                  className={`bg-slate-950 border ${
-                    errors.username && touched.username
+                  className={`bg-slate-950 border ${errors.username && touched.username
                       ? "border-red-500/50 focus-visible:ring-red-500"
                       : "border-green-500/50 focus-visible:ring-green-500"
-                  } text-green-400 placeholder-green-900 font-mono`}
+                    } text-green-400 placeholder-green-900 font-mono`}
                 />
                 {errors.username && touched.username && (
                   <p className="text-red-400 text-xs flex items-center gap-1">
@@ -390,11 +375,10 @@ export default function RegisterPage() {
                   onChange={(e) => handleChange("email", e.target.value)}
                   onBlur={() => handleBlur("email")}
                   disabled={isPending}
-                  className={`bg-slate-950 border ${
-                    errors.email && touched.email
+                  className={`bg-slate-950 border ${errors.email && touched.email
                       ? "border-red-500/50 focus-visible:ring-red-500"
                       : "border-green-500/50 focus-visible:ring-green-500"
-                  } text-green-400 placeholder-green-900`}
+                    } text-green-400 placeholder-green-900`}
                 />
                 {errors.email && touched.email && (
                   <p className="text-red-400 text-xs flex items-center gap-1">
@@ -404,36 +388,6 @@ export default function RegisterPage() {
                 )}
               </div>
 
-              {/* Phone */}
-              <div className="space-y-2">
-                <Label htmlFor="phone" className="text-green-400 text-sm">
-                  PHONE NUMBER (INDIAN) *
-                </Label>
-                <Input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  placeholder="9876543210"
-                  value={formData.phone}
-                  onChange={(e) =>
-                    handleChange("phone", e.target.value.replace(/\D/g, ""))
-                  }
-                  onBlur={() => handleBlur("phone")}
-                  disabled={isPending}
-                  maxLength={10}
-                  className={`bg-slate-950 border ${
-                    errors.phone && touched.phone
-                      ? "border-red-500/50 focus-visible:ring-red-500"
-                      : "border-green-500/50 focus-visible:ring-green-500"
-                  } text-green-400 placeholder-green-900 font-mono`}
-                />
-                {errors.phone && touched.phone && (
-                  <p className="text-red-400 text-xs flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" />
-                    {errors.phone}
-                  </p>
-                )}
-              </div>
 
               {/* Password */}
               <div className="space-y-2">
@@ -450,11 +404,10 @@ export default function RegisterPage() {
                     onChange={(e) => handleChange("password", e.target.value)}
                     onBlur={() => handleBlur("password")}
                     disabled={isPending}
-                    className={`bg-slate-950 border ${
-                      errors.password && touched.password
+                    className={`bg-slate-950 border ${errors.password && touched.password
                         ? "border-red-500/50 focus-visible:ring-red-500"
                         : "border-green-500/50 focus-visible:ring-green-500"
-                    } text-green-400 placeholder-green-900 pr-10`}
+                      } text-green-400 placeholder-green-900 pr-10`}
                   />
                   <button
                     type="button"
@@ -476,11 +429,10 @@ export default function RegisterPage() {
                       {[1, 2, 3, 4, 5].map((level) => (
                         <div
                           key={level}
-                          className={`h-1 flex-1 rounded ${
-                            level <= passwordStrength.strength
+                          className={`h-1 flex-1 rounded ${level <= passwordStrength.strength
                               ? passwordStrength.color
                               : "bg-slate-800"
-                          } transition-all`}
+                            } transition-all`}
                         />
                       ))}
                     </div>
@@ -521,11 +473,10 @@ export default function RegisterPage() {
                     }
                     onBlur={() => handleBlur("confirmPassword")}
                     disabled={isPending}
-                    className={`bg-slate-950 border ${
-                      errors.confirmPassword && touched.confirmPassword
+                    className={`bg-slate-950 border ${errors.confirmPassword && touched.confirmPassword
                         ? "border-red-500/50 focus-visible:ring-red-500"
                         : "border-green-500/50 focus-visible:ring-green-500"
-                    } text-green-400 placeholder-green-900 pr-10`}
+                      } text-green-400 placeholder-green-900 pr-10`}
                   />
                   <button
                     type="button"
@@ -574,11 +525,10 @@ export default function RegisterPage() {
                   disabled={isPending}
                 >
                   <SelectTrigger
-                    className={`bg-slate-950 border ${
-                      errors.playerType && touched.playerType
+                    className={`bg-slate-950 border ${errors.playerType && touched.playerType
                         ? "border-red-500/50"
                         : "border-green-500/50"
-                    } text-green-400`}
+                      } text-green-400`}
                   >
                     <SelectValue placeholder="Select participation type" />
                   </SelectTrigger>
@@ -614,11 +564,10 @@ export default function RegisterPage() {
                     onChange={(e) => handleChange("teamName", e.target.value)}
                     onBlur={() => handleBlur("teamName")}
                     disabled={isPending}
-                    className={`bg-slate-950 border ${
-                      errors.teamName && touched.teamName
+                    className={`bg-slate-950 border ${errors.teamName && touched.teamName
                         ? "border-red-500/50 focus-visible:ring-red-500"
                         : "border-orange-500/50 focus-visible:ring-orange-500"
-                    } text-orange-400 placeholder-orange-900`}
+                      } text-orange-400 placeholder-orange-900`}
                   />
                   {errors.teamName && touched.teamName && (
                     <p className="text-red-400 text-xs flex items-center gap-1">

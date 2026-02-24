@@ -9,12 +9,12 @@ export async function POST(request) {
 
     const body = await request.json();
 
-    const { fullName, username, email, password, phone, playerType, teamName } =
+    const { fullName, username, email, password, playerType, teamName } =
       body;
 
     if (
-      [fullName, username, email, password, phone].some(
-        (el) => el.trim() === "",
+      [fullName, username, email, password].some(
+        (el) => !el || el.trim() === "",
       )
     ) {
       return NextResponse.json(
@@ -24,7 +24,7 @@ export async function POST(request) {
     }
 
     const userExists = await User.findOne({
-      $or: [{ email }, { username }, { phone }],
+      $or: [{ email }, { username }],
     });
 
     if (userExists) {
@@ -39,10 +39,9 @@ export async function POST(request) {
       username,
       email,
       password,
-      phone,
       playerType: playerType || "single",
       teamName: teamName || "",
-    });
+    })
 
     if (!user) {
       return NextResponse.json(
