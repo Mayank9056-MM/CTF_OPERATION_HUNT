@@ -67,6 +67,21 @@ export async function POST(req) {
       });
     }
 
+    // 🚨 RATE LIMIT CHECK
+    if (progress.lockedUntil && progress.lockedUntil > new Date()) {
+      const secondsLeft = Math.ceil(
+        (progress.lockedUntil - new Date()) / 1000
+      );
+
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Too many attempts. Try again in ${secondsLeft}s`,
+        },
+        { status: 429 }
+      );
+    }
+
     if (!progress) {
       return NextResponse.json(
         {
@@ -207,14 +222,33 @@ export async function POST(req) {
 
     // incorrect flag
     if (!isCorrect) {
+
+      const newAttempts = progress.attempts + 1;
+
+      let updateData = {
+        attempts: newAttempts,
+      };
+
+      // 🚨 If 5 failed attempts → lock for 60 seconds
+      if (newAttempts >= 5) {
+        updateData.lockedUntil = new Date(Date.now() + 60 * 1000); // 60 sec lock
+        updateData.attempts = 0; // reset counter after lock
+      }
+
       await userProgress.updateOne(
         { _id: progress._id },
-        { $inc: { attempts: 1 } },
+        { $set: updateData }
       );
+
+      // Delay response to mitigate brute-force
+      await new Promise((resolve) => setTimeout(resolve, 2000));
 
       return NextResponse.json({
         success: false,
-        message: "Incorrect flag",
+        message:
+          newAttempts >= 5
+            ? "Too many attempts. Locked for 60 seconds."
+            : "Incorrect flag",
       });
     }
 
