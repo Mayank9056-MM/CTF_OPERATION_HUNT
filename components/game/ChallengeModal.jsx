@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import Linkify from "linkify-react";
 import {
   Target,
   Zap,
@@ -198,7 +199,16 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
                 {challenge.type === "TASK" ? "TASK DESCRIPTION" : "QUESTION"}
               </h4>
               <div className="text-green-300 text-sm md:text-base leading-relaxed bg-green-950/20 p-4 rounded border border-green-500/30 whitespace-pre-wrap break-words">
-                {challenge.description}
+                <Linkify
+                  options={{
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                    className:
+                      "text-orange-400 underline hover:text-orange-300 transition-colors",
+                  }}
+                >
+                  {challenge.description}
+                </Linkify>
               </div>
             </div>
 
@@ -552,11 +562,7 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
                   {!hasSubQuestions && (
                     <div className="flex gap-2">
                       <Input
-                        placeholder={
-                          challenge.type === "TASK"
-                            ? "CTF{...}"
-                            : "Your answer..."
-                        }
+                        placeholder={"CTF{...lowercase, no spaces} format"}
                         value={flagInput}
                         onChange={(e) => setFlagInput(e.target.value)}
                         disabled={submitMutation.isPending}
