@@ -43,15 +43,15 @@ const userProgressSchema = new mongoose.Schema(
         },
       },
     ],
-    hintsUsed: [
-      {
-        hintIndex: Number,
-        usedAt: {
-          type: Date,
-          default: Date.now,
-        },
-      },
-    ],
+    hintsUsed: {
+      type: [Number], // store hint indexes
+      default: [],
+    },
+
+    totalPenalty: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true },
 );

@@ -25,8 +25,12 @@ import {
   Download,
   Eye,
   X,
+  Lightbulb,
+  Lock,
+  Unlock,
 } from "lucide-react";
 import { useSubmit } from "@/hooks/useSubmit";
+import { useHint } from "@/hooks/useHint";
 
 export default function ChallengeModal({ challenge, isOpen, onClose }) {
   const [flagInput, setFlagInput] = useState("");
@@ -34,9 +38,13 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
   const [expandedSubQuestions, setExpandedSubQuestions] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [expandedHints, setExpandedHints] = useState(false);
+  const [revealedHints, setRevealedHints] = useState([]);
 
   const subQuestions = challenge.subQuestions || [];
   const hasSubQuestions = subQuestions.length > 0 && challenge.hasSubQuestions;
+  const hints = challenge.hints || [];
+  const hasHints = hints.length > 0;
 
   const submitMutation = useSubmit(() => {
     setFlagInput("");
@@ -45,6 +53,8 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
       onClose();
     }, 2000);
   });
+
+  const hintMutation = useHint();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -67,6 +77,24 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
         });
       }
     }
+  };
+
+  const handleHintRequest = (hintIndex) => {
+    if (revealedHints.includes(hintIndex)) return;
+
+    hintMutation.mutate(
+      {
+        challengeId: challenge._id,
+        hintIndex: hintIndex,
+      },
+      {
+        onSuccess: (data) => {
+          if (data.success) {
+            setRevealedHints((prev) => [...prev, hintIndex]);
+          }
+        },
+      },
+    );
   };
 
   const handleSubQuestionChange = (index, value) => {
@@ -141,6 +169,15 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
                       {subQuestions.length} Parts
                     </Badge>
                   )}
+                  {hasHints && (
+                    <Badge
+                      variant="outline"
+                      className="border-yellow-500/50 text-yellow-400 text-xs"
+                    >
+                      <Lightbulb className="w-3 h-3 mr-1" />
+                      {hints.length} Hints
+                    </Badge>
+                  )}
                 </div>
               </div>
 
@@ -179,7 +216,6 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
                         key={index}
                         className="bg-black/60 border border-blue-500/20 rounded-lg p-3 md:p-4"
                       >
-                        {/* Image preview */}
                         <div
                           className="relative w-full mb-3 cursor-pointer group"
                           onClick={() => {
@@ -196,8 +232,6 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
                             <Eye className="w-8 h-8 text-white" />
                           </div>
                         </div>
-
-                        {/* Download button */}
                         <a
                           href={url}
                           download={`challenge-${challenge._id}-image-${index + 1}.jpg`}
@@ -217,7 +251,7 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
               </div>
             )}
 
-            {/* PDF - Non-downloadable (View Only) */}
+            {/* PDF - Non-downloadable */}
             {challenge.hasPdf && challenge.pdfUrl && (
               <div className="mb-6">
                 <h4 className="text-purple-500 text-sm mb-2 flex items-center gap-2">
@@ -239,7 +273,7 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
               </div>
             )}
 
-            {/* Additional Files (Excel, etc.) - Downloadable */}
+            {/* Additional Files */}
             {files.length > 0 && (
               <div className="mb-6">
                 <h4 className="text-green-500 text-sm mb-2 flex items-center gap-2">
@@ -269,16 +303,118 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
               </div>
             )}
 
-            {/* Hint */}
-            {challenge.hint && (
+            {/* Hints System */}
+            {hasHints && !isSolved && (
               <div className="mb-6">
-                <h4 className="text-orange-500 text-sm mb-2 flex items-center gap-2">
-                  <Zap className="w-4 h-4" />
-                  HINT
-                </h4>
-                <p className="text-orange-300 text-sm bg-orange-950/20 p-4 rounded border border-orange-500/30 break-words">
-                  {challenge.hint}
-                </p>
+                <button
+                  type="button"
+                  className="w-full flex items-center justify-between mb-3 group"
+                  onClick={() => setExpandedHints((v) => !v)}
+                >
+                  <h4 className="text-yellow-400 text-sm flex items-center gap-2 font-semibold flex-wrap">
+                    <Lightbulb className="w-4 h-4 flex-shrink-0" />
+                    <span>HINTS AVAILABLE ({hints.length})</span>
+                    <span className="px-2 py-0.5 rounded-full bg-yellow-950/60 border border-yellow-500/40 text-yellow-300 text-xs font-mono">
+                      {revealedHints.length}/{hints.length} used
+                    </span>
+                  </h4>
+                  {expandedHints ? (
+                    <ChevronUp className="w-4 h-4 text-yellow-400 flex-shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-yellow-400 flex-shrink-0" />
+                  )}
+                </button>
+
+                {expandedHints && (
+                  <div className="space-y-3 bg-yellow-950/10 border border-yellow-500/20 rounded-lg p-3 md:p-4">
+                    <div className="flex items-start gap-2 p-2 bg-yellow-950/20 border border-yellow-500/30 rounded">
+                      <AlertCircle className="w-4 h-4 text-yellow-400 flex-shrink-0 mt-0.5" />
+                      <p className="text-yellow-300 text-xs leading-relaxed">
+                        Each hint deducts points from your score. Use wisely!
+                      </p>
+                    </div>
+
+                    {hints.map((hint, index) => {
+                      const isRevealed = revealedHints.includes(index);
+                      const isLoading =
+                        hintMutation.isPending &&
+                        hintMutation.variables?.hintIndex === index;
+
+                      return (
+                        <div
+                          key={index}
+                          className={`rounded-lg border p-3 md:p-4 transition-all duration-200 ${
+                            isRevealed
+                              ? "border-yellow-500/50 bg-yellow-950/20"
+                              : "border-yellow-500/20 bg-black/40"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-3 mb-3">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold border ${
+                                  isRevealed
+                                    ? "bg-yellow-500 border-yellow-400 text-black"
+                                    : "border-yellow-500/50 text-yellow-400"
+                                }`}
+                              >
+                                {index + 1}
+                              </span>
+                              <span className="text-yellow-300 font-semibold text-sm">
+                                Hint {index + 1}
+                              </span>
+                            </div>
+                            <Badge
+                              variant="outline"
+                              className="border-red-500/50 text-red-400 text-xs flex-shrink-0"
+                            >
+                              -{hint.penalty} PTS
+                            </Badge>
+                          </div>
+
+                          {isRevealed ? (
+                            <div className="bg-yellow-950/30 border border-yellow-500/30 rounded p-3">
+                              <p className="text-yellow-200 text-sm leading-relaxed">
+                                {hint.text}
+                              </p>
+                            </div>
+                          ) : (
+                            <Button
+                              onClick={() => handleHintRequest(index)}
+                              disabled={isLoading || hintMutation.isPending}
+                              className="w-full bg-yellow-600 hover:bg-yellow-700 text-black font-semibold text-sm py-2 transition-colors disabled:opacity-50"
+                            >
+                              {isLoading ? (
+                                <>
+                                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                  Revealing...
+                                </>
+                              ) : (
+                                <>
+                                  <Unlock className="w-4 h-4 mr-2" />
+                                  Reveal Hint (costs {hint.penalty} points)
+                                </>
+                              )}
+                            </Button>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {hintMutation.isError && (
+                      <Alert
+                        variant="destructive"
+                        className="border-red-500/50 bg-red-950/30"
+                      >
+                        <XCircle className="h-4 w-4" />
+                        <AlertDescription className="text-red-400 text-sm">
+                          {hintMutation.error?.message ||
+                            "Failed to reveal hint"}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
@@ -296,7 +432,7 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
                     <span className="px-2 py-0.5 rounded-full bg-purple-950/60 border border-purple-500/40 text-purple-300 text-xs font-mono">
                       {
                         Object.values(subQuestionAnswers).filter((v) =>
-                          v?.trim()
+                          v?.trim(),
                         ).length
                       }
                       /{subQuestions.length}
@@ -408,8 +544,8 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
                   {hasSubQuestions
                     ? "SUBMIT ALL ANSWERS"
                     : challenge.type === "TASK"
-                    ? "SUBMIT FLAG"
-                    : "SUBMIT ANSWER"}
+                      ? "SUBMIT FLAG"
+                      : "SUBMIT ANSWER"}
                 </h4>
 
                 <form onSubmit={handleSubmit} className="space-y-3">
@@ -428,9 +564,7 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
                       />
                       <Button
                         type="submit"
-                        disabled={
-                          submitMutation.isPending || !flagInput.trim()
-                        }
+                        disabled={submitMutation.isPending || !flagInput.trim()}
                         className="bg-green-500 hover:bg-green-600 text-black font-bold px-4 md:px-6 flex-shrink-0"
                       >
                         {submitMutation.isPending ? (
@@ -494,8 +628,8 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
                         {hasSubQuestions
                           ? `Answer all ${subQuestions.length} parts`
                           : challenge.type === "TASK"
-                          ? "Case-sensitive, CTF{...} format"
-                          : "Case-sensitive"}
+                            ? "Case-sensitive, CTF{...} format"
+                            : "Case-sensitive"}
                       </span>
                     </p>
                   )}
