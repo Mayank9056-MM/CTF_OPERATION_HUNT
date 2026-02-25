@@ -214,7 +214,7 @@ async function seed() {
       category: "CRYPTO",
       difficulty: "hard",
       points: 500,
-      flagHash: "CTF{Ibrahim Saeed Ahmed}",
+      flagHash: "CTF{ibrahim_saeed_ahmed}",
       section: "C",
       sectionOrder: 1,
       unlockType: "SEQUENTIAL",
@@ -228,21 +228,21 @@ async function seed() {
 
     // C2 - Task
     {
-      title: "C2 -  Pattern of Life - Abbottabad", // has to come flag only
+      title: "C2 -  The Abbottabad Anomaly", // check
       description:
-        "Question: Signals intelligence has tracked our primary courier to the Bilal Town neighborhood in Abbottabad, Pakistan. However, JSOC (Joint Special Operations Command) cannot authorize a raid on a bustling suburban sector without an exact physical address and a confirmed target alias.\nYou have been provided with a localized intelligence dossier (Abbottabad_Recon_Data.zip). Inside, you will find three distinct intelligence intercepts: an NSA surveillance summary, a local property registry, and translated civilian chatter from a neighborhood web forum.\nYour objective is to act as a geospatial intelligence analyst. You must synthesize these distinct data sources, piece together behavioral anomalies, and pierce through operational security measures to identify the exact plot number of the fortified compound and the specific alias of the courier residing there.\n",
+        "JSOC (Joint Special Operations Command) is preparing to authorize a raid, but they cannot strike a densely populated suburban sector without an exact physical address.\nReview the intelligence dossier (Abbottabad_Recon_Data.zip). You must cross-reference the structural footprint and behavioral anomalies outlined in the NSA Surveillance Summary with the intercepted civilian web chatter and the local property registry.\nBy connecting the physical profile of the compound and the actions of its secretive residents to local public records, identify the exact location of the HVT (High-Value Target).\nQuestion: What is the specific Plot Number of the fortified compound?\nFlag Format: CTF{plot_#}\n(Example: If the target is at Plot 99, submit CTF{plot_99})",
       category: "FORENSICS",
       difficulty: "hard",
       points: 400,
-      flagHash: "CTF{ip_origin_identified}",
+      flagHash: "CTF{plot_03}",
       section: "C",
       sectionOrder: 2,
       unlockType: "SEQUENTIAL",
       type: "TASK",
       files: [
         {
-          name: "Abbottabad_Recon_Data.zip",
-          url: "/uploads/Abbottabad_Recon_Data.zip",
+          name: "info.zip",
+          url: "/uploads/info.zip",
         },
       ],
       hints: [
