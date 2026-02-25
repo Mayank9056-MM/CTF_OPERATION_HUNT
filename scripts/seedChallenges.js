@@ -101,8 +101,8 @@ async function seed() {
       type: "TASK",
       files: [
         {
-          name: "immigrant_data.xlsx",
-          url: "/uploads/immigrant_data.xlsx",
+          name: "secrets.zip",
+          url: "/uploads/secrets.zip",
         },
       ],
       hints: [
@@ -110,8 +110,6 @@ async function seed() {
         { text: "Look for hidden metadata or encoding.", penalty: 100 },
         { text: "EXIF data may contain hidden strings.", penalty: 150 },
       ],
-      hasPdf: true,
-      pdfUrl: "/uploads/The-911-terrorist-2.pdf",
     },
 
     // =========================
