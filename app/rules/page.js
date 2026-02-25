@@ -262,7 +262,7 @@ export default function RulesPage() {
                     </div>
                     <div className="flex justify-between">
                       <span>Duration:</span>
-                      <span className="text-orange-400 font-bold">48 Hours</span>
+                      <span className="text-orange-400 font-bold">3 Hours</span>
                     </div>
                     <div className="flex justify-between">
                       <span>End Time:</span>
