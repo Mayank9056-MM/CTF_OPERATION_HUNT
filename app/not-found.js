@@ -12,7 +12,6 @@ export default function NotFound() {
   const [glitchText, setGlitchText] = useState("404");
   const [glitchSubtext, setGlitchSubtext] = useState("NOT FOUND");
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [scanlinePosition, setScanlinePosition] = useState(0);
   const [terminalLines, setTerminalLines] = useState([
     "> Attempting to locate requested resource...",
     "> Scanning database... [FAILED]",
@@ -53,15 +52,6 @@ export default function NotFound() {
     }, 3000);
 
     return () => clearInterval(glitchSubInterval);
-  }, []);
-
-  // Scanline animation
-  useEffect(() => {
-    const scanInterval = setInterval(() => {
-      setScanlinePosition((prev) => (prev >= 100 ? 0 : prev + 0.5));
-    }, 20);
-
-    return () => clearInterval(scanInterval);
   }, []);
 
   // Mouse tracking
@@ -116,14 +106,6 @@ export default function NotFound() {
           }}
         />
       </div>
-
-      {/* Scanline effect */}
-      <div
-        className="fixed inset-0 pointer-events-none z-50 opacity-20"
-        style={{
-          background: `linear-gradient(to bottom, transparent ${scanlinePosition}%, rgba(239, 68, 68, 0.3) ${scanlinePosition}%, rgba(239, 68, 68, 0.3) ${scanlinePosition + 0.5}%, transparent ${scanlinePosition + 0.5}%)`,
-        }}
-      />
 
       {/* Mouse gradient */}
       <div
@@ -366,7 +348,7 @@ export default function NotFound() {
         <div className="mt-8 text-center text-xs text-green-700 space-y-1">
           <p>If this error persists, contact us at ctf@hvpm.edu.in</p>
           <p className="text-green-800">
-            H.V.P.M. College of Engineering • OSINT CTF 2025
+            H.V.P.M. College of Engineering • OSINT CTF 2026
           </p>
         </div>
       </div>

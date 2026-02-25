@@ -18,7 +18,6 @@ import { toast } from "sonner";
 
 export default function GamePage() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [scanlinePosition, setScanlinePosition] = useState(0);
   const [activeTab, setActiveTab] = useState("challenges");
   const [hasSeenBriefing, setHasSeenBriefing] = useState(false);
 
@@ -42,14 +41,6 @@ export default function GamePage() {
       toast.info("Event not live!");
     }
   }, [eventData, loadingEvent, router]);
-
-  // Scanline animation
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setScanlinePosition((prev) => (prev >= 100 ? 0 : prev + 0.5));
-    }, 20);
-    return () => clearInterval(interval);
-  }, []);
 
   // Mouse tracking
   const handleMouseMove = (e) => {
@@ -115,13 +106,6 @@ export default function GamePage() {
           }}
         />
       </div>
-
-      <div
-        className="fixed inset-0 pointer-events-none z-50 opacity-20"
-        style={{
-          background: `linear-gradient(to bottom, transparent ${scanlinePosition}%, rgba(34, 197, 94, 0.3) ${scanlinePosition}%, rgba(34, 197, 94, 0.3) ${scanlinePosition + 0.5}%, transparent ${scanlinePosition + 0.5}%)`,
-        }}
-      />
 
       <div
         className="fixed inset-0 pointer-events-none transition-all duration-300"

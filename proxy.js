@@ -12,9 +12,6 @@ export async function proxy(req) {
   const decoded = token ? await verifyTokenEdge(token) : null;
   const isLoggedIn = !!decoded;
 
-  console.log("[proxy] Path:", pathname);
-  console.log("[proxy] LoggedIn:", isLoggedIn);
-
   // 🔒 If NOT logged in → block protected pages
   if (!isLoggedIn && !isPublic) {
     return NextResponse.redirect(new URL("/login", req.url));

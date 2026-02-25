@@ -31,7 +31,6 @@ export default function LandingPage() {
     seconds: 0,
   });
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [scanlinePosition, setScanlinePosition] = useState(0);
   const [glitchText, setGlitchText] = useState("OSINT CTF");
   const [mounted, setMounted] = useState(false);
 
@@ -93,14 +92,6 @@ export default function LandingPage() {
       setTimeout(() => setGlitchText("OSINT CTF"), 100);
     }, 3000);
     return () => clearInterval(glitchInterval);
-  }, []);
-
-  // Scanline animation
-  useEffect(() => {
-    const scanInterval = setInterval(() => {
-      setScanlinePosition((prev) => (prev >= 100 ? 0 : prev + 0.5));
-    }, 20);
-    return () => clearInterval(scanInterval);
   }, []);
 
   // Mouse tracking
@@ -171,13 +162,6 @@ export default function LandingPage() {
       </div>
 
       <div
-        className="fixed inset-0 pointer-events-none z-50 opacity-20"
-        style={{
-          background: `linear-gradient(to bottom, transparent ${scanlinePosition}%, rgba(34, 197, 94, 0.3) ${scanlinePosition}%, rgba(34, 197, 94, 0.3) ${scanlinePosition + 0.5}%, transparent ${scanlinePosition + 0.5}%)`,
-        }}
-      />
-
-      <div
         className="fixed inset-0 pointer-events-none transition-all duration-300"
         style={{
           background: `radial-gradient(600px at ${50 + mousePos.x}% ${50 + mousePos.y}%, rgba(34, 197, 94, 0.15), transparent 80%)`,
@@ -214,7 +198,7 @@ export default function LandingPage() {
                 </span>
               </h1>
               <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-orange-400 to-green-400 animate-gradient">
-                2025
+                2026
               </h2>
               <p className="text-orange-400 text-xl md:text-2xl tracking-[0.3em]">
                 THE OSAMA BIN LADEN HUNT
@@ -242,11 +226,10 @@ export default function LandingPage() {
                       <div className="absolute -inset-1 bg-gradient-to-br from-green-500 to-orange-500 opacity-0 group-hover:opacity-20 blur-xl transition-opacity" />
                       <div className="relative z-10">
                         <div
-                          className={`text-5xl md:text-6xl font-bold mb-2 font-mono tabular-nums ${
-                            numberGlitch[item.key]
+                          className={`text-5xl md:text-6xl font-bold mb-2 font-mono tabular-nums ${numberGlitch[item.key]
                               ? "text-red-500 blur-sm"
                               : "text-green-400"
-                          } transition-all`}
+                            } transition-all`}
                         >
                           {String(item.value).padStart(2, "0")}
                         </div>
@@ -375,25 +358,22 @@ export default function LandingPage() {
               ].map((category, idx) => (
                 <Card
                   key={idx}
-                  className={`border-2 ${
-                    category.color === "green"
+                  className={`border-2 ${category.color === "green"
                       ? "border-green-500/40 bg-green-950/20"
                       : "border-orange-500/40 bg-orange-950/20"
-                  } backdrop-blur-sm p-6 text-center hover:border-current transition-all group`}
+                    } backdrop-blur-sm p-6 text-center hover:border-current transition-all group`}
                 >
                   <category.icon
-                    className={`w-12 h-12 ${
-                      category.color === "green"
+                    className={`w-12 h-12 ${category.color === "green"
                         ? "text-green-400"
                         : "text-orange-400"
-                    } mx-auto mb-4 group-hover:scale-110 transition-transform`}
+                      } mx-auto mb-4 group-hover:scale-110 transition-transform`}
                   />
                   <h4
-                    className={`text-lg font-bold mb-2 ${
-                      category.color === "green"
+                    className={`text-lg font-bold mb-2 ${category.color === "green"
                         ? "text-green-400"
                         : "text-orange-400"
-                    }`}
+                      }`}
                   >
                     {category.title}
                   </h4>
@@ -573,7 +553,7 @@ export default function LandingPage() {
               H.V.P.M. COLLEGE OF ENGINEERING
             </p>
             <p className="text-green-600 text-sm">
-              OSINT CTF 2025 • The Osama Bin Laden Hunt
+              OSINT CTF 2026 • The Osama Bin Laden Hunt
             </p>
             <p className="text-green-700 text-xs">
               Questions? Contact us at{" "}
