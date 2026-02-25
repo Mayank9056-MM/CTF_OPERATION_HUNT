@@ -255,7 +255,8 @@ export async function POST(req) {
     // correct flag
     progress.isSolved = true;
     progress.solvedAt = new Date();
-    progress.pointsAwarded = challenge.points;
+    const finalPoints = challenge.points - progress.totalPenalty;
+    progress.pointsAwarded = finalPoints;
     progress.attempts = 0;
     progress.lockedUntil = null;
 
@@ -263,7 +264,7 @@ export async function POST(req) {
 
     // Update user score
     await User.findByIdAndUpdate(user._id, {
-      $inc: { score: challenge.points },
+      $inc: { score: finalPoints },
       $addToSet: { solvedChallenges: challenge._id },
     });
 

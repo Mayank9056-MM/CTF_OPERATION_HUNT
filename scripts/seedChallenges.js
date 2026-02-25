@@ -33,6 +33,11 @@ async function seed() {
       sectionOrder: 1,
       unlockType: "NORMAL",
       type: "QUESTION",
+      hints: [
+        { text: "Think about early 2000s U.S. history.", penalty: 50 },
+        { text: "The event occurred in September.", penalty: 100 },
+        { text: "It is commonly referred to as 9/11.", penalty: 150 },
+      ],
     },
 
     // A2 - Task with Images (downloadable)
@@ -54,6 +59,11 @@ async function seed() {
         "/uploads/Img3.jpg.jpeg",
         "/uploads/Img4.jpg.jpeg",
       ],
+      hints: [
+        { text: "Metadata can reveal more than pixels.", penalty: 50 },
+        { text: "Check EXIF data of the images.", penalty: 100 },
+        { text: "Look at author or software fields.", penalty: 150 },
+      ],
     },
 
     // A3 - Question
@@ -69,6 +79,11 @@ async function seed() {
       sectionOrder: 3,
       unlockType: "NORMAL",
       type: "QUESTION",
+      hints: [
+        { text: "Think about anti-money laundering tactics.", penalty: 50 },
+        { text: "It involves splitting transactions.", penalty: 100 },
+        { text: "The term starts with 'S'.", penalty: 150 },
+      ],
     },
 
     // A4 - Task with Excel file
@@ -89,6 +104,11 @@ async function seed() {
           name: "immigrant_data.xlsx",
           url: "/uploads/immigrant_data.xlsx",
         },
+      ],
+      hints: [
+        { text: "Correlate spreadsheet data with webpage info.", penalty: 50 },
+        { text: "Look for hidden metadata or encoding.", penalty: 100 },
+        { text: "EXIF data may contain hidden strings.", penalty: 150 },
       ],
       hasPdf: true,
       pdfUrl: "/uploads/The-911-terrorist-2.pdf",
@@ -111,6 +131,11 @@ async function seed() {
       sectionOrder: 1,
       unlockType: "SECTION_COMPLETE",
       type: "QUESTION",
+      hints: [
+        { text: "The hideout was in South Asia.", penalty: 75 },
+        { text: "It was near mountainous terrain.", penalty: 150 },
+        { text: "The country was Afghanistan.", penalty: 250 },
+      ],
     },
 
     // B2 - Task with Image (steganography)
@@ -128,6 +153,11 @@ async function seed() {
       type: "TASK",
       hasImage: true,
       imageUrl: ["/uploads/toraboramountains.png"],
+      hints: [
+        { text: "The hideout was in South Asia.", penalty: 75 },
+        { text: "It was near mountainous terrain.", penalty: 150 },
+        { text: "The country was Afghanistan.", penalty: 250 },
+      ],
     },
 
     // B3 - Question
@@ -143,6 +173,11 @@ async function seed() {
       sectionOrder: 3,
       unlockType: "SECTION_COMPLETE",
       type: "QUESTION",
+      hints: [
+        { text: "The hideout was in South Asia.", penalty: 75 },
+        { text: "It was near mountainous terrain.", penalty: 150 },
+        { text: "The country was Afghanistan.", penalty: 250 },
+      ],
     },
 
     // B4 - Task with PDF (view only)
@@ -161,6 +196,11 @@ async function seed() {
       hasImage: true,
       imageUrl: [
         "/uploads/courier_travel_log.jpeg",
+      ],
+      hints: [
+        { text: "The hideout was in South Asia.", penalty: 75 },
+        { text: "It was near mountainous terrain.", penalty: 150 },
+        { text: "The country was Afghanistan.", penalty: 250 },
       ],
     },
 
@@ -181,6 +221,11 @@ async function seed() {
       sectionOrder: 1,
       unlockType: "SEQUENTIAL",
       type: "QUESTION",
+      hints: [
+        { text: "The hideout was in South Asia.", penalty: 75 },
+        { text: "It was near mountainous terrain.", penalty: 150 },
+        { text: "The country was Afghanistan.", penalty: 250 },
+      ],
     },
 
     // C2 - Task
@@ -202,6 +247,11 @@ async function seed() {
           url: "/uploads/Abbottabad_Recon_Data.zip",
         },
       ],
+      hints: [
+        { text: "The hideout was in South Asia.", penalty: 75 },
+        { text: "It was near mountainous terrain.", penalty: 150 },
+        { text: "The country was Afghanistan.", penalty: 250 },
+      ],
     },
 
     // C3 - Task
@@ -217,6 +267,11 @@ async function seed() {
       sectionOrder: 3,
       unlockType: "SEQUENTIAL",
       type: "TASK",
+      hints: [
+        { text: "The hideout was in South Asia.", penalty: 75 },
+        { text: "It was near mountainous terrain.", penalty: 150 },
+        { text: "The country was Afghanistan.", penalty: 250 },
+      ],
     },
     {
       title: "C4 -  The final hunt ", // check
@@ -231,6 +286,11 @@ async function seed() {
       type: "TASK",
       hasPdf: true,
       pdfUrl: "/uploads/credentials.pdf",
+      hints: [
+        { text: "The hideout was in South Asia.", penalty: 75 },
+        { text: "It was near mountainous terrain.", penalty: 150 },
+        { text: "The country was Afghanistan.", penalty: 250 },
+      ],
     }
   ]);
 
