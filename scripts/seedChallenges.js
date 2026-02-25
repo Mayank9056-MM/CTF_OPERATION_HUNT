@@ -91,7 +91,7 @@ async function seed() {
         },
       ],
       hasPdf: true,
-      pdfUrl: "/uploads/The-911-Hijackers-A-Factual-Record.pdf",
+      pdfUrl: "/uploads/The-911-terrorist-2.pdf",
     },
 
     // =========================

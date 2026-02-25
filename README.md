@@ -54,3 +54,7 @@ but in section c i want it to go through section wise like user first complete t
 
 
 remove the glichy line and phone number field
+
+add ctf mail and add pass
+
+keep on eye if changeing url of webiste and stenography url of white page
