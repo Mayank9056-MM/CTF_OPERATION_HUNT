@@ -160,7 +160,7 @@ async function seed() {
       type: "TASK",
       hasImage: true,
       imageUrl: [
-        "/uploads/courier_travel_log",
+        "/uploads/courier_travel_log.jpeg",
       ],
     },
 
