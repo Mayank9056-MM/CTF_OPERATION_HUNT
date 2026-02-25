@@ -25,7 +25,6 @@ import {
 export default function RulesPage() {
   const router = useRouter();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [scanlinePosition, setScanlinePosition] = useState(0);
   const [glitchText, setGlitchText] = useState('RULES');
 
   // Glitch effect
@@ -36,14 +35,6 @@ export default function RulesPage() {
       setGlitchText(glitch);
       setTimeout(() => setGlitchText('RULES'), 100);
     }, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Scanline animation
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setScanlinePosition(prev => prev >= 100 ? 0 : prev + 0.5);
-    }, 20);
     return () => clearInterval(interval);
   }, []);
 
@@ -79,12 +70,6 @@ export default function RulesPage() {
         />
       </div>
 
-      <div
-        className="fixed inset-0 pointer-events-none z-50 opacity-20"
-        style={{
-          background: `linear-gradient(to bottom, transparent ${scanlinePosition}%, rgba(34, 197, 94, 0.3) ${scanlinePosition}%, rgba(34, 197, 94, 0.3) ${scanlinePosition + 0.5}%, transparent ${scanlinePosition + 0.5}%)`,
-        }}
-      />
 
       <div
         className="fixed inset-0 pointer-events-none transition-all duration-300"
@@ -125,7 +110,7 @@ export default function RulesPage() {
                 </span>
               </h1>
               <p className="text-orange-400 text-lg tracking-wider">
-                OSINT CTF 2025 • THE OSAMA BIN LADEN HUNT
+                OSINT CTF 2026 • THE OSAMA BIN LADEN HUNT
               </p>
             </div>
 
@@ -133,7 +118,7 @@ export default function RulesPage() {
             <Alert className="border-orange-500/50 bg-orange-950/30 backdrop-blur-sm mb-6">
               <AlertTriangle className="h-5 w-5 text-orange-400" />
               <AlertDescription className="text-orange-300 text-base">
-                <strong className="text-orange-400">Read Carefully:</strong> All participants must follow these rules. 
+                <strong className="text-orange-400">Read Carefully:</strong> All participants must follow these rules.
                 Violations may result in disqualification.
               </AlertDescription>
             </Alert>
@@ -214,7 +199,7 @@ export default function RulesPage() {
                 <div className="flex items-start gap-3">
                   <span className="text-orange-400 mt-1">▸</span>
                   <div>
-                    <strong className="text-green-400">Case Sensitivity:</strong> Flags are case-sensitive unless 
+                    <strong className="text-green-400">Case Sensitivity:</strong> Flags are case-sensitive unless
                     otherwise specified in the challenge description.
                   </div>
                 </div>
@@ -222,7 +207,7 @@ export default function RulesPage() {
                 <div className="flex items-start gap-3">
                   <span className="text-orange-400 mt-1">▸</span>
                   <div>
-                    <strong className="text-green-400">Attempts:</strong> You have unlimited flag submission attempts, 
+                    <strong className="text-green-400">Attempts:</strong> You have unlimited flag submission attempts,
                     but rate limiting applies (max 10 attempts per minute).
                   </div>
                 </div>
@@ -230,7 +215,7 @@ export default function RulesPage() {
                 <div className="flex items-start gap-3">
                   <span className="text-orange-400 mt-1">▸</span>
                   <div>
-                    <strong className="text-green-400">Multiple Solves:</strong> Once you solve a challenge, 
+                    <strong className="text-green-400">Multiple Solves:</strong> Once you solve a challenge,
                     you cannot submit the same challenge again.
                   </div>
                 </div>
@@ -238,7 +223,7 @@ export default function RulesPage() {
                 <div className="flex items-start gap-3">
                   <span className="text-orange-400 mt-1">▸</span>
                   <div>
-                    <strong className="text-green-400">Challenge Files:</strong> Download and analyze provided files carefully. 
+                    <strong className="text-green-400">Challenge Files:</strong> Download and analyze provided files carefully.
                     They contain essential clues.
                   </div>
                 </div>
@@ -246,7 +231,7 @@ export default function RulesPage() {
                 <div className="flex items-start gap-3">
                   <span className="text-orange-400 mt-1">▸</span>
                   <div>
-                    <strong className="text-green-400">Hints:</strong> Hints are available for each challenge. 
+                    <strong className="text-green-400">Hints:</strong> Hints are available for each challenge.
                     Using hints does NOT reduce points.
                   </div>
                 </div>
@@ -269,7 +254,7 @@ export default function RulesPage() {
                   <div className="space-y-2 text-sm text-green-300">
                     <div className="flex justify-between">
                       <span>Start Date:</span>
-                      <span className="text-green-400 font-bold">February 26, 2025</span>
+                      <span className="text-green-400 font-bold">February 26, 2026</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Start Time:</span>
@@ -281,7 +266,7 @@ export default function RulesPage() {
                     </div>
                     <div className="flex justify-between">
                       <span>End Time:</span>
-                      <span className="text-red-400 font-bold">February 28, 2025 - 9:00 AM IST</span>
+                      <span className="text-red-400 font-bold">February 26, 2026 - 9:00 AM IST</span>
                     </div>
                   </div>
                 </div>
@@ -290,7 +275,7 @@ export default function RulesPage() {
                   <div className="flex items-start gap-3">
                     <span className="text-green-400 mt-1">▸</span>
                     <div>
-                      <strong className="text-green-400">Points:</strong> Each challenge has a fixed point value 
+                      <strong className="text-green-400">Points:</strong> Each challenge has a fixed point value
                       based on difficulty (Easy: 100-200, Medium: 200-400, Hard: 400-600).
                     </div>
                   </div>
@@ -298,7 +283,7 @@ export default function RulesPage() {
                   <div className="flex items-start gap-3">
                     <span className="text-green-400 mt-1">▸</span>
                     <div>
-                      <strong className="text-green-400">Leaderboard:</strong> Rankings are updated in real-time 
+                      <strong className="text-green-400">Leaderboard:</strong> Rankings are updated in real-time
                       based on total points earned.
                     </div>
                   </div>
@@ -306,7 +291,7 @@ export default function RulesPage() {
                   <div className="flex items-start gap-3">
                     <span className="text-green-400 mt-1">▸</span>
                     <div>
-                      <strong className="text-green-400">Tie-Breaker:</strong> If teams have equal points, 
+                      <strong className="text-green-400">Tie-Breaker:</strong> If teams have equal points,
                       the team that reached that score first wins.
                     </div>
                   </div>
@@ -314,7 +299,7 @@ export default function RulesPage() {
                   <div className="flex items-start gap-3">
                     <span className="text-green-400 mt-1">▸</span>
                     <div>
-                      <strong className="text-green-400">Late Submissions:</strong> No submissions will be accepted 
+                      <strong className="text-green-400">Late Submissions:</strong> No submissions will be accepted
                       after the event end time.
                     </div>
                   </div>
@@ -350,7 +335,7 @@ export default function RulesPage() {
               <Alert className="border-red-500/50 bg-red-950/30 mt-6">
                 <AlertTriangle className="h-4 w-4 text-red-400" />
                 <AlertDescription className="text-red-300 text-sm">
-                  <strong className="text-red-400">Warning:</strong> Violations will result in immediate 
+                  <strong className="text-red-400">Warning:</strong> Violations will result in immediate
                   disqualification and may be reported to authorities if illegal.
                 </AlertDescription>
               </Alert>
@@ -364,23 +349,23 @@ export default function RulesPage() {
 
               <div className="space-y-3 text-green-300 text-sm leading-relaxed">
                 <p>
-                  All participants are expected to maintain a respectful and professional environment. 
+                  All participants are expected to maintain a respectful and professional environment.
                   We are committed to providing a harassment-free experience for everyone.
                 </p>
 
                 <p>
-                  <strong className="text-green-400">Respectful Communication:</strong> Treat all participants, 
-                  organizers, and volunteers with respect. No harassment, discrimination, or abusive behavior 
+                  <strong className="text-green-400">Respectful Communication:</strong> Treat all participants,
+                  organizers, and volunteers with respect. No harassment, discrimination, or abusive behavior
                   will be tolerated.
                 </p>
 
                 <p>
-                  <strong className="text-green-400">Fair Play:</strong> Compete fairly and ethically. 
+                  <strong className="text-green-400">Fair Play:</strong> Compete fairly and ethically.
                   Help create a positive learning environment for all skill levels.
                 </p>
 
                 <p>
-                  <strong className="text-green-400">Responsible Disclosure:</strong> If you discover any 
+                  <strong className="text-green-400">Responsible Disclosure:</strong> If you discover any
                   issues with the platform or challenges, report them to organizers immediately.
                 </p>
               </div>
@@ -448,7 +433,7 @@ export default function RulesPage() {
 
           {/* Footer */}
           <div className="mt-12 text-center text-xs text-green-700 space-y-2">
-            <p>H.V.P.M. College of Engineering • OSINT CTF 2025</p>
+            <p>H.V.P.M. College of Engineering • OSINT CTF 2026</p>
             <p>Rules are subject to updates. Check back regularly for any changes.</p>
           </div>
         </div>

@@ -57,4 +57,8 @@ remove the glichy line and phone number field
 
 add ctf mail and add pass
 
+2025-> 2026
+
+add links for url in tasks
+
 keep on eye if changeing url of webiste and stenography url of white page
