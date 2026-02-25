@@ -66,9 +66,6 @@ export async function POST(req) {
 
         const deduction = Math.min(penalty, userDoc.score);
 
-        await User.findByIdAndUpdate(user._id, {
-            $inc: { score: -deduction },
-        });
 
         progress.hintsUsed.push(hintIndex);
         progress.totalPenalty += deduction;

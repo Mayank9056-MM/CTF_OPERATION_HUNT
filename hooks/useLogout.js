@@ -11,6 +11,8 @@ export const useLogout = () => {
     onSuccess: () => {
       queryClient.clear();
       localStorage.removeItem("mission-briefing-seen");
+      localStorage.removeItem("op-hunt:viewed-stories");
+      localStorage.removeItem("op-hunt:ending-seen");
       router.replace("/login");
       router.refresh();
     },
