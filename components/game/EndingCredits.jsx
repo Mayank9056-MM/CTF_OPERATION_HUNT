@@ -31,6 +31,8 @@ export default function EndingCredits({ userScore = 0, userRank = null }) {
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
 
+  console.log("Rendering EndingCredits with score:", userScore, "and rank:", userRank);
+
   // CRT noise
   useEffect(() => {
     const canvas = canvasRef.current;
