@@ -47,10 +47,6 @@ export default function DashboardPage() {
 
   const { data: eventData, isLoading: loadingEvent } = useEventStatus();
 
-  useEffect(() => {
-    console.log("evnet data", eventData);
-  }, [eventData]);
-
   // Fetch leaderboard preview
   const { data: leaderboardData } = useLeaderBoard();
 
