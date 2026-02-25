@@ -147,9 +147,9 @@ async function seed() {
 
     // B4 - Task with PDF (view only)
     {
-      title: "B4 - Document Analysis", // has to come
+      title: "B4 - Document Analysis", // has to come descrioption and title only
       description:
-        `Question: A classified document has been intercepted. Analyze the PDF document carefully to extract hidden information and construct the flag. Url: ${webUrl}/extra/login-page`,
+        `Question: A classified document has been intercepted. Analyze the PDF document carefully to extract hidden information and construct the flag. Url: https://pastebin.com/eM9pXeCY`,
       category: "WEB",
       difficulty: "hard",
       points: 350,
@@ -158,8 +158,10 @@ async function seed() {
       sectionOrder: 4,
       unlockType: "SECTION_COMPLETE",
       type: "TASK",
-      hasPdf: true,
-      pdfUrl: "/uploads/credentials.pdf",
+      hasImage: true,
+      imageUrl: [
+        "/uploads/courier_travel_log",
+      ],
     },
 
     // =========================
@@ -183,9 +185,9 @@ async function seed() {
 
     // C2 - Task
     {
-      title: "C2 - Digital Trail Analysis", // has to come
+      title: "C2 -  Pattern of Life - Abbottabad", // has to come flag only
       description:
-        "Question: Analyze the digital footprint left behind. Track IP addresses and network logs to identify the origin point.",
+        "Question: Signals intelligence has tracked our primary courier to the Bilal Town neighborhood in Abbottabad, Pakistan. However, JSOC (Joint Special Operations Command) cannot authorize a raid on a bustling suburban sector without an exact physical address and a confirmed target alias.\nYou have been provided with a localized intelligence dossier (Abbottabad_Recon_Data.zip). Inside, you will find three distinct intelligence intercepts: an NSA surveillance summary, a local property registry, and translated civilian chatter from a neighborhood web forum.\nYour objective is to act as a geospatial intelligence analyst. You must synthesize these distinct data sources, piece together behavioral anomalies, and pierce through operational security measures to identify the exact plot number of the fortified compound and the specific alias of the courier residing there.\n",
       category: "FORENSICS",
       difficulty: "hard",
       points: 400,
@@ -196,8 +198,8 @@ async function seed() {
       type: "TASK",
       files: [
         {
-          name: "network_logs.txt",
-          url: "/uploads/network_logs.txt",
+          name: "Abbottabad_Recon_Data.zip",
+          url: "/uploads/Abbottabad_Recon_Data.zip",
         },
       ],
     },
