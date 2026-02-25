@@ -407,7 +407,7 @@ export default function LandingPage() {
                 <Clock className="w-12 h-12 text-orange-400 mx-auto mb-4" />
                 <h4 className="text-orange-400 text-sm mb-2">DURATION</h4>
                 <p className="text-2xl font-bold text-orange-400 mb-1">
-                  48 Hours
+                  03 Hours
                 </p>
                 <p className="text-orange-600 text-sm">Non-stop competition</p>
               </Card>
@@ -415,7 +415,7 @@ export default function LandingPage() {
               <Card className="border-green-500/30 bg-black/60 backdrop-blur-sm p-8 text-center">
                 <Target className="w-12 h-12 text-green-400 mx-auto mb-4" />
                 <h4 className="text-green-400 text-sm mb-2">CHALLENGES</h4>
-                <p className="text-2xl font-bold text-green-400 mb-1">25+</p>
+                <p className="text-2xl font-bold text-green-400 mb-1">12+</p>
                 <p className="text-green-600 text-sm">OSINT tasks</p>
               </Card>
             </div>
