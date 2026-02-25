@@ -70,11 +70,6 @@ export async function POST(req) {
             $inc: { score: -deduction },
         });
 
-        // Deduct points immediately
-        await User.findByIdAndUpdate(user._id, {
-            $inc: { score: -deduction },
-        });
-
         progress.hintsUsed.push(hintIndex);
         progress.totalPenalty += deduction;
 
