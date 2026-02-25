@@ -75,7 +75,7 @@ async function seed() {
     {
       title: "A4 - Encoded Message Intercept", // check
       description:
-        "Question: A publicly accessible web page contains information about immigrant populations in the United States. An accompanying Excel sheet has also been provided. Correlate the data between the webpage and the spreadsheet to uncover hidden information and reconstruct the final flag.",
+        "Question: A publicly accessible web page contains information about immigrant populations in the United States. An accompanying Excel sheet has also been provided. Correlate the data between the pdf and the spreadsheet to uncover hidden information and reconstruct the final flag.",
       category: "CRYPTO",
       difficulty: "medium",
       points: 180,
@@ -136,7 +136,7 @@ async function seed() {
       category: "MISC",
       difficulty: "medium",
       points: 300,
-      flagHash: "CTF{4_days}",
+      flagHash: "CTF{12_days}",
       section: "B",
       sectionOrder: 3,
       unlockType: "SECTION_COMPLETE",
@@ -215,7 +215,7 @@ async function seed() {
       category: "WEB",
       difficulty: "hard",
       points: 450,
-      flagHash: "CTF{operationneptunespear}",
+      flagHash: "CTF{operation_neptune_spear}",
       section: "C",
       sectionOrder: 3,
       unlockType: "SEQUENTIAL",
