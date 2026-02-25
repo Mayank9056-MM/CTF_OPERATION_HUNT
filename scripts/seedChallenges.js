@@ -33,11 +33,6 @@ async function seed() {
       sectionOrder: 1,
       unlockType: "NORMAL",
       type: "QUESTION",
-      hints: [
-        { text: "Think about early 2000s U.S. history.", penalty: 50 },
-        { text: "The event occurred in September.", penalty: 100 },
-        { text: "It is commonly referred to as 9/11.", penalty: 150 },
-      ],
     },
 
     // A2 - Task with Images (downloadable)
@@ -59,11 +54,6 @@ async function seed() {
         "/uploads/Img3.jpg.jpeg",
         "/uploads/Img4.jpg.jpeg",
       ],
-      hints: [
-        { text: "Metadata can reveal more than pixels.", penalty: 50 },
-        { text: "Check EXIF data of the images.", penalty: 100 },
-        { text: "Look at author or software fields.", penalty: 150 },
-      ],
     },
 
     // A3 - Question
@@ -79,11 +69,6 @@ async function seed() {
       sectionOrder: 3,
       unlockType: "NORMAL",
       type: "QUESTION",
-      hints: [
-        { text: "Think about anti-money laundering tactics.", penalty: 50 },
-        { text: "It involves splitting transactions.", penalty: 100 },
-        { text: "The term starts with 'S'.", penalty: 150 },
-      ],
     },
 
     // A4 - Task with Excel file
@@ -105,11 +90,6 @@ async function seed() {
           url: "/uploads/secrets.zip",
         },
       ],
-      hints: [
-        { text: "Correlate spreadsheet data with webpage info.", penalty: 50 },
-        { text: "Look for hidden metadata or encoding.", penalty: 100 },
-        { text: "EXIF data may contain hidden strings.", penalty: 150 },
-      ],
     },
 
     // =========================
@@ -129,11 +109,6 @@ async function seed() {
       sectionOrder: 1,
       unlockType: "SECTION_COMPLETE",
       type: "QUESTION",
-      hints: [
-        { text: "The hideout was in South Asia.", penalty: 75 },
-        { text: "It was near mountainous terrain.", penalty: 150 },
-        { text: "The country was Afghanistan.", penalty: 250 },
-      ],
     },
 
     // B2 - Task with Image (steganography)
@@ -151,11 +126,6 @@ async function seed() {
       type: "TASK",
       hasImage: true,
       imageUrl: ["/uploads/toraboramountains.png"],
-      hints: [
-        { text: "The hideout was in South Asia.", penalty: 75 },
-        { text: "It was near mountainous terrain.", penalty: 150 },
-        { text: "The country was Afghanistan.", penalty: 250 },
-      ],
     },
 
     // B3 - Question
@@ -171,22 +141,18 @@ async function seed() {
       sectionOrder: 3,
       unlockType: "SECTION_COMPLETE",
       type: "QUESTION",
-      hints: [
-        { text: "The hideout was in South Asia.", penalty: 75 },
-        { text: "It was near mountainous terrain.", penalty: 150 },
-        { text: "The country was Afghanistan.", penalty: 250 },
-      ],
     },
 
     // B4 - Task with PDF (view only)
     {
-      title: "B4 - Document Analysis", // has to come descrioption and title only
+      title: "B4 -  The Courier's Itinerary", //check
       description:
-        `Question: A classified document has been intercepted. Analyze the PDF document carefully to extract hidden information and construct the flag. Url: https://pastebin.com/eM9pXeCY`,
+        `Question: During a raid on a suspected Al Qaeda safehouse in Peshawar, operatives recovered a single digital photograph (courier_travel_log.jpg). Our technical analysts suspect the courier was using this image to smuggle encrypted instructions.\nWe believe the hidden contents contain a highly obfuscated payload that serves as the decryption key for a secure digital dead drop.\nAnalyst Directive: 1. Use standard image steganography or file extraction tools to pull the hidden data embedded within the JPEG.\n2. The terrorist network utilizes a multi-layered encoding standard that relies heavily on string manipulation and structural reversal to defeat automated decoding tools. You must peel back the layers of obfuscation and reverse-engineer their encryption steps.\n3. The final decoded string is the password required to unlock the secure Pastebin URL recovered from the safehouse.\nQuestion: Extract the hidden file from the image, decode the payload to reveal the password, and use it to unlock the secure drop. What is the final flag hidden inside the locked paste?\nFlag Format: FLAG{Target_String}\n
+(Example: FLAG{C0uri3r_P4ssw0rd_Br3ach}) Url: https://pastebin.com/eM9pXeCY`,
       category: "WEB",
       difficulty: "hard",
       points: 350,
-      flagHash: "CTF{document_analysis_complete}",
+      flagHash: "CTF{i_am_going_to_surrender}",
       section: "B",
       sectionOrder: 4,
       unlockType: "SECTION_COMPLETE",
@@ -196,9 +162,8 @@ async function seed() {
         "/uploads/courier_travel_log.jpeg",
       ],
       hints: [
-        { text: "The hideout was in South Asia.", penalty: 75 },
-        { text: "It was near mountainous terrain.", penalty: 150 },
-        { text: "The country was Afghanistan.", penalty: 250 },
+        { text: "Are automated decoding tools (like CyberChef's 'Magic' wand) failing to decode the text you extracted? Look closely at the structure of the string. If standard encoding padding (like the = signs in Base64) is at the wrong end, you will need to manually reverse the text before the computer can understand it.", penalty: 350 },
+        { text: "Once you successfully decode the text and get a readable string, don't submit it as the flag! Remember the objective: that string is the decryption password. You must enter it into the locked secure drop link to reveal the final flag.", penalty: 500 },
       ],
     },
 
@@ -214,41 +179,31 @@ async function seed() {
       category: "CRYPTO",
       difficulty: "hard",
       points: 500,
-      flagHash: "CTF{Ibrahim Saeed Ahmed}",
+      flagHash: "CTF{ibrahim_saeed_ahmed}",
       section: "C",
       sectionOrder: 1,
       unlockType: "SEQUENTIAL",
       type: "QUESTION",
-      hints: [
-        { text: "The hideout was in South Asia.", penalty: 75 },
-        { text: "It was near mountainous terrain.", penalty: 150 },
-        { text: "The country was Afghanistan.", penalty: 250 },
-      ],
     },
 
     // C2 - Task
     {
-      title: "C2 -  Pattern of Life - Abbottabad", // has to come flag only
+      title: "C2 -  The Abbottabad Anomaly", // check
       description:
-        "Question: Signals intelligence has tracked our primary courier to the Bilal Town neighborhood in Abbottabad, Pakistan. However, JSOC (Joint Special Operations Command) cannot authorize a raid on a bustling suburban sector without an exact physical address and a confirmed target alias.\nYou have been provided with a localized intelligence dossier (Abbottabad_Recon_Data.zip). Inside, you will find three distinct intelligence intercepts: an NSA surveillance summary, a local property registry, and translated civilian chatter from a neighborhood web forum.\nYour objective is to act as a geospatial intelligence analyst. You must synthesize these distinct data sources, piece together behavioral anomalies, and pierce through operational security measures to identify the exact plot number of the fortified compound and the specific alias of the courier residing there.\n",
+        "JSOC (Joint Special Operations Command) is preparing to authorize a raid, but they cannot strike a densely populated suburban sector without an exact physical address.\nReview the intelligence dossier (Abbottabad_Recon_Data.zip). You must cross-reference the structural footprint and behavioral anomalies outlined in the NSA Surveillance Summary with the intercepted civilian web chatter and the local property registry.\nBy connecting the physical profile of the compound and the actions of its secretive residents to local public records, identify the exact location of the HVT (High-Value Target).\nQuestion: What is the specific Plot Number of the fortified compound?\nFlag Format: CTF{plot_#}\n(Example: If the target is at Plot 99, submit CTF{plot_99})",
       category: "FORENSICS",
       difficulty: "hard",
       points: 400,
-      flagHash: "CTF{ip_origin_identified}",
+      flagHash: "CTF{plot_03}",
       section: "C",
       sectionOrder: 2,
       unlockType: "SEQUENTIAL",
       type: "TASK",
       files: [
         {
-          name: "Abbottabad_Recon_Data.zip",
-          url: "/uploads/Abbottabad_Recon_Data.zip",
+          name: "info.zip",
+          url: "/uploads/info.zip",
         },
-      ],
-      hints: [
-        { text: "The hideout was in South Asia.", penalty: 75 },
-        { text: "It was near mountainous terrain.", penalty: 150 },
-        { text: "The country was Afghanistan.", penalty: 250 },
       ],
     },
 
@@ -265,11 +220,6 @@ async function seed() {
       sectionOrder: 3,
       unlockType: "SEQUENTIAL",
       type: "TASK",
-      hints: [
-        { text: "The hideout was in South Asia.", penalty: 75 },
-        { text: "It was near mountainous terrain.", penalty: 150 },
-        { text: "The country was Afghanistan.", penalty: 250 },
-      ],
     },
     {
       title: "C4 -  The final hunt ", // check
@@ -284,11 +234,6 @@ async function seed() {
       type: "TASK",
       hasPdf: true,
       pdfUrl: "/uploads/credentials.pdf",
-      hints: [
-        { text: "The hideout was in South Asia.", penalty: 75 },
-        { text: "It was near mountainous terrain.", penalty: 150 },
-        { text: "The country was Afghanistan.", penalty: 250 },
-      ],
     }
   ]);
 
