@@ -1,64 +1,163 @@
-# CTF - HUNT
+# 🛡️ CTF Hunt – Live Cybersecurity Challenge Platform
+
+A real-time Capture The Flag (CTF) platform built using Next.js, Node.js, MongoDB, and Socket.IO, designed to host live competitive cybersecurity events with scoring, hints, penalties, and leaderboard tracking.
+
+🚀 Successfully hosted a live event with 50+ concurrent users.
+
+## 📷 Screenshots
+
+1. Landing Page
+
+2. Challenge Dashboard
+
+3. Leaderboard
+
+4. Admin Panel
+
+## 🌍 Live Event Overview
+
+- 🗓 Event Duration: 3–4 Hours
+- 👥 Participants: ~50 Users
+- ⚡ Real-time leaderboard updates
+- 🧠 Multiple challenge categories
+- 🏆 Final ranking system
+
+## 🏗️ Tech Stack
+
+### Frontend
+
+- Frontend
+- Next.js (App Router)
+- React
+- Tailwind CSS
+- ShadCN UI
+
+### Backend
+
+- Node.js
+- Express.js (API routes)
+- MongoDB
+- Mongoose
+- Socket.IO (Real-time updates)
+
+### Deployment
+
+- Vercel (Frontend + API)
+- MongoDB Atlas
+
+## ✨ Features
+
+### 🔐 Authentication
+
+- JWT-based authentication
+- Secure HTTP-only cookies
+- Protected routes with middleware
+
+### 🧩 Challenges System
+
+- Multiple categories
+- Flag validation
+- Case-sensitive verification
+- Dynamic scoring
+
+### 💡 Hint System
+
+- Configurable hint penalty
+- Automatic score deduction
+- Hint usage tracking
+
+### 🏆 Leaderboard
+
+- Real-time rank updates
+- Tie-breaking logic
+- Optimized sorting queries
+
+### 🛑 Rate Limiting
+
+-Submission throttling
+-Prevents brute-force attempts
+
+### 📊 Admin Controls
+
+- Event timing control
+- Challenge seeding script
+- Database reset support
+
+## 📂 Project Structure
 
 ```
-{
-  "success": true,
-  "challenges": [
-    {
-      "_id": "69987d79cd4baeafe2a45632",
-      "title": "Lost Traveler",
-      "description": "Find the exact coordinates from the image metadata.",
-      "category": "GEOINT",
-      "difficulty": "easy",
-      "points": 100,
-      "files": [
-        {
-          "name": "mystery.jpg",
-          "url": "/uploads/mystery.jpg",
-          "_id": "69987d79cd4baeafe2a45633"
-        }
-      ],
-      "solves": 0,
-      "order": 1,
-      "isActive": true,
-      "isLocked": false,
-      "hints": [],
-      "createdAt": "2026-02-20T15:27:53.662Z",
-      "updatedAt": "2026-02-20T15:27:53.662Z",
-      "__v": 0
-    },
-    {
-      "_id": "69987d79cd4baeafe2a45634",
-      "title": "Hidden Tweet",
-      "description": "Find the deleted tweet using OSINT methods.",
-      "category": "SOCIAL_MEDIA",
-      "difficulty": "medium",
-      "points": 200,
-      "solves": 0,
-      "order": 2,
-      "isActive": true,
-      "isLocked": false,
-      "hints": [],
-      "files": [],
-      "createdAt": "2026-02-20T15:27:53.661Z",
-      "updatedAt": "2026-02-20T15:27:53.661Z",
-      "__v": 0
-    }
-  ]
-}
+ ctf-hunt/
+│
+├── app/                # Next.js app router
+├── components/         # Reusable UI components
+├── models/             # Mongoose models
+├── lib/                # Utility functions
+├── api/                # Backend route handlers
+├── scripts/            # Seed scripts
+└── public/
 ```
 
-need to seen like section a,b,c
-in section a 2 task and 2 question can solve any one ,
-but in section c i want it to go through section wise like user first complete then user two line wise for only section c and for one question i want to use lockup system like 3 attempt only if all fail then lock for 3 hour
+## ⚙️ Environment Variables
 
+```bash
+ MONGODB_URI =
+ACCESS_TOKEN_SECRET = ITS_A_SECRET_KEY_BRO
+ACCESS_TOKEN_EXPIRY = 7d
+NODE_ENV = development
 
-remove the glichy line and phone number field
+NEXT_PUBLIC_WEBSITE_URL =
 
-add ctf mail and add pass
+ # email config
+EMAIL_USER =
+EMAIL_PASS =
 
-2025-> 2026
+```
 
-add links for url in tasks
+## 🚀 Installation & Setup
 
-keep on eye if changeing url of webiste and stenography url of white page
+```bash
+  # Clone the repository
+git clone https://github.com/Mayank9056-MM/ctf-hunt.git
+
+# Install dependencies
+npm install
+
+# Run development server
+npm run dev
+```
+
+## 🧠 Scoring Logic
+
+- Correct flag → Adds challenge points
+- Wrong submission → No penalty (or configurable)
+- Hint used → Score deducted automatically
+- Duplicate solve → Ignored
+
+## 📈 Performance & Scaling
+
+-Successfully handled 50 concurrent users on Vercel Free Tier
+
+- Optimized MongoDB queries
+- Indexed score and leaderboard fields
+- Reduced unnecessary re-renders on frontend
+
+## 🧪 Lessons Learned
+
+- Importance of rate limiting in live events
+- Handling race conditions in leaderboard updates
+- Preventing double-score bugs
+- Managing event state reliably
+
+## 🔮 Future Improvements
+
+- Team mode support
+- Admin dashboard UI
+- Docker support
+- Analytics dashboard
+- WebSocket scaling via Redis
+
+# 👨‍💻 Author
+
+`Mayank Mahajan`
+`Full-Stack Developer`
+`Building scalable real-time applications 🚀`
