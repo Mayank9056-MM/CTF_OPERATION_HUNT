@@ -45,7 +45,7 @@ export default function EndingCredits({ userScore = 0, userRank = null }) {
   const router = useRouter();
   const [phase, setPhase] = useState("black"); // black | stats | debrief
   const [visibleStats, setVisibleStats] = useState([]);
-  const [showScore, setShowScore] = useState(false);
+  // const [showScore, setShowScore] = useState(false);
   const [visibleLines, setVisibleLines] = useState([]);
   const [showButton, setShowButton] = useState(false);
   const canvasRef = useRef(null);
@@ -88,16 +88,16 @@ export default function EndingCredits({ userScore = 0, userRank = null }) {
       return () => clearTimeout(t);
     });
     // Score + transition to debrief
-    const tScore = setTimeout(
-      () => setShowScore(true),
-      CREDIT_BLOCKS.length * 600 + 400,
-    );
+    // const tScore = setTimeout(
+    //   () => setShowScore(true),
+    //   CREDIT_BLOCKS.length * 600 + 400,
+    // );
     const tDebrief = setTimeout(
       () => setPhase("debrief"),
       CREDIT_BLOCKS.length * 600 + 2000,
     );
     return () => {
-      clearTimeout(tScore);
+      // clearTimeout(tScore);
       clearTimeout(tDebrief);
     };
   }, [phase]);
@@ -224,7 +224,7 @@ export default function EndingCredits({ userScore = 0, userRank = null }) {
             )}
 
             {/* ── USER SCORE ── */}
-            {showScore && (
+            {/* {showScore && (
               <div
                 className="border-2 border-green-400/35 bg-green-950/20 p-5 sm:p-6 md:p-8 text-center mb-8 sm:mb-10 md:mb-12"
                 style={{
