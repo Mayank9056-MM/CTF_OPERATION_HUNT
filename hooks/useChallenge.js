@@ -1,14 +1,17 @@
 import { fetchChallenges } from "@/lib/api/challenge";
 import { useQuery } from "@tanstack/react-query";
 
-export const useChallenge = () => {
+export const useChallenge = ({ enabled = true } = {}) => {
   const query = useQuery({
-      queryKey: ['challenges'],
-      queryFn: fetchChallenges,
-      refetchInterval: 30000, // Refetch every 30 seconds
-    });
-
-  
+    queryKey: ["challenges"],
+    queryFn: fetchChallenges,
+    enabled,
+    refetchInterval: enabled ? 30000 : false,
+    retry: (failureCount, error) => {
+      if (error?.status === 401 || error?.status === 403) return false;
+      return failureCount < 2;
+    },
+  });
 
   return {
     data: query.data,

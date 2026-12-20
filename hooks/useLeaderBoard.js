@@ -1,11 +1,16 @@
 import { fetchLeaderboard } from "@/lib/api/leaderboard";
 import { useQuery } from "@tanstack/react-query";
 
-export const useLeaderBoard = () => {
+export const useLeaderBoard = ({ enabled = true } = {}) => {
   const query = useQuery({
     queryKey: ["leaderboard-preview"],
     queryFn: fetchLeaderboard,
-    refetchInterval: 30000, // Refetch every 30 seconds
+    enabled,
+    refetchInterval: enabled ? 30000 : false,
+    retry: (failureCount, error) => {
+      if (error?.status === 401 || error?.status === 403) return false;
+      return failureCount < 2;
+    },
   });
 
   return {
