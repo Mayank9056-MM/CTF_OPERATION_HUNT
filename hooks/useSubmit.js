@@ -7,29 +7,26 @@ export const useSubmit = (onSuccessCallback) => {
 
   return useMutation({
     mutationFn: submitFlag,
-
     onSuccess: (data) => {
-      if (data.success) {
-        toast.success(`Correct! +${data.points} points`);
+      const earned = data.points ?? 0;
+      toast.success(
+        data.penalty > 0
+          ? `Correct! +${earned} points (${data.penalty} hint penalty applied)`
+          : `Correct! +${earned} points`,
+      );
 
-        // 🔥 Invalidate queries
-        queryClient.invalidateQueries({ queryKey: ["user-stats"] });
-        queryClient.invalidateQueries({ queryKey: ["leaderboard-preview"] });
-        queryClient.invalidateQueries({ queryKey: ["challenges"] });
+      queryClient.invalidateQueries({ queryKey: ["user-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["leaderboard-preview"] });
+      queryClient.invalidateQueries({ queryKey: ["challenges"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
 
-        // Call optional callback (for modal close, etc.)
-        if (onSuccessCallback) {
-          onSuccessCallback();
-        }
-      } else {
-        console.log(data, "error while submitting flag in useSubmit");
-        toast.error(data.message);
+      if (onSuccessCallback) {
+        onSuccessCallback(data);
       }
     },
-
     onError: (error) => {
-      console.log(error, "While submitting flag in useSubmit");
-      toast.error("Something went wrong");
+      toast.error(error?.message || "Incorrect flag. Please try again.");
     },
   });
 };

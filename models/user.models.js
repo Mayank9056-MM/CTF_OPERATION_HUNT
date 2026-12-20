@@ -35,7 +35,6 @@ const userSchema = new mongoose.Schema(
     },
     playerType: {
       type: String,
-      required: [true, "Player type is required"],
       trim: true,
       enum: ["single", "team"],
       default: "single",
@@ -58,15 +57,36 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-
+    lastSolveAt: {
+      type: Date,
+      default: null,
+    },
     lastActive: Date,
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true },
+    toJSON: {
+      virtuals: true,
+      transform: (_doc, ret) => {
+        delete ret.password;
+        delete ret.resetPasswordToken;
+        delete ret.resetPasswordExpire;
+        return ret;
+      },
+    },
+    toObject: {
+      virtuals: true,
+      transform: (_doc, ret) => {
+        delete ret.password;
+        delete ret.resetPasswordToken;
+        delete ret.resetPasswordExpire;
+        return ret;
+      },
+    },
   },
 );
+
+userSchema.index({ role: 1, score: -1, lastSolveAt: 1, updatedAt: 1 });
 
 userSchema.pre("save", async function () {
 
@@ -87,9 +107,10 @@ userSchema.methods.generateAccessToken = function () {
       email: this.email,
       username: this.username,
       fullName: this.fullName,
+      role: this.role,
     },
     process.env.ACCESS_TOKEN_SECRET,
-    { expiresIn: process.env.ACCESS_TOKEN_EXPIRY },
+    { expiresIn: process.env.ACCESS_TOKEN_EXPIRY || "7d" },
   );
 };
 

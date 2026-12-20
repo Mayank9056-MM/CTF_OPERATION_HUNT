@@ -28,6 +28,7 @@ import { useLeaderBoard } from "@/hooks/useLeaderBoard";
 import { useLogout } from "@/hooks/useLogout";
 import { useStats } from "@/hooks/useStats";
 import { useEventStatus } from "@/hooks/useEventStatus";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -40,15 +41,15 @@ export default function DashboardPage() {
     seconds: 0,
   });
 
-  // Fetch dashboard data
+  // Fetch dashboard & event status first so stats/leaderboard only poll when LIVE
   const { data: dashboardData, isLoading } = useDashboard();
-
-  const { data: statsData } = useStats();
-
   const { data: eventData, isLoading: loadingEvent } = useEventStatus();
 
-  // Fetch leaderboard preview
-  const { data: leaderboardData } = useLeaderBoard();
+  const isEventStarted = eventData?.status === "LIVE";
+  const isEventEnded = eventData?.status === "ENDED";
+
+  const { data: statsData } = useStats({ enabled: isEventStarted });
+  const { data: leaderboardData } = useLeaderBoard({ enabled: isEventStarted });
 
   // Logout mutation
   const logoutMutation = useLogout();
@@ -94,6 +95,7 @@ export default function DashboardPage() {
 
   // Glitch effect
   useEffect(() => {
+    let resetTimer;
     const interval = setInterval(() => {
       const chars = [
         "D",
@@ -115,9 +117,12 @@ export default function DashboardPage() {
         .map(() => chars[Math.floor(Math.random() * chars.length)])
         .join("");
       setGlitchText(glitch);
-      setTimeout(() => setGlitchText("DASHBOARD"), 100);
+      resetTimer = setTimeout(() => setGlitchText("DASHBOARD"), 100);
     }, 3000);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (resetTimer) clearTimeout(resetTimer);
+    };
   }, []);
 
   // Mouse tracking
@@ -131,9 +136,6 @@ export default function DashboardPage() {
   const user = dashboardData?.user;
   const stats = statsData;
   const leaderboard = leaderboardData?.leaderboard || [];
-
-  const isEventStarted = eventData?.status === "LIVE";
-  const isEventEnded = eventData?.status === "ENDED";
 
   const getRankIcon = (rank) => {
     switch (rank) {
@@ -149,14 +151,6 @@ export default function DashboardPage() {
   };
 
   if (isLoading || loadingEvent) {
-    return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <Loader2 className="w-12 h-12 text-green-400 animate-spin" />
-      </div>
-    );
-  }
-
-  if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center">
         <Loader2 className="w-12 h-12 text-green-400 animate-spin" />
@@ -200,31 +194,13 @@ export default function DashboardPage() {
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="mb-8">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-              {/* Title */}
-              <div>
-                <h1 className="text-5xl md:text-6xl font-bold relative inline-block mb-2">
-                  <span className="relative z-10 text-green-400">
-                    {glitchText}
-                  </span>
-                  <span className="absolute inset-0 text-orange-500 opacity-60 blur-md animate-pulse">
-                    {glitchText}
-                  </span>
-                  <span
-                    className="absolute inset-0 text-red-500 opacity-40"
-                    style={{ transform: "translate(-2px, 2px)" }}
-                  >
-                    {glitchText}
-                  </span>
-                </h1>
-                <p className="text-orange-400 tracking-wider">OSINT CTF 2025</p>
-              </div>
-
-              {/* Logout Button */}
+            <div className="flex items-center justify-between gap-4 pb-4 mb-6 border-b border-green-500/20">
+              <BrandLogo href="/dashboard" size="sm" showTagline={false} />
               <Button
                 onClick={() => logoutMutation.mutate()}
                 disabled={logoutMutation.isPending}
                 variant="outline"
+                size="sm"
                 className="border-2 border-red-500/50 text-red-400 hover:bg-red-500/10 font-bold"
               >
                 {logoutMutation.isPending ? (
@@ -234,6 +210,24 @@ export default function DashboardPage() {
                 )}
                 LOGOUT
               </Button>
+            </div>
+
+            <div className="mb-6">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold relative inline-block mb-2">
+                <span className="relative z-10 text-green-400">
+                  {glitchText}
+                </span>
+                <span className="absolute inset-0 text-orange-500 opacity-60 blur-md animate-pulse">
+                  {glitchText}
+                </span>
+                <span
+                  className="absolute inset-0 text-red-500 opacity-40"
+                  style={{ transform: "translate(-2px, 2px)" }}
+                >
+                  {glitchText}
+                </span>
+              </h1>
+              <p className="text-orange-400 tracking-wider">OSINT CTF 2026</p>
             </div>
 
             {/* User Info Bar */}
@@ -283,7 +277,7 @@ export default function DashboardPage() {
                   {isEventEnded
                     ? "EVENT ENDED"
                     : isEventStarted
-                      ? "EVENT STARTS REMAINING TIME"
+                      ? "TIME REMAINING"
                       : "EVENT STARTS IN"}
                 </h2>
               </div>
@@ -472,14 +466,20 @@ export default function DashboardPage() {
               </div>
 
               <div className="space-y-3">
-                {leaderboard.length === 0 ? (
+                {!isEventStarted ? (
+                  <div className="text-center py-8 text-green-600">
+                    {isEventEnded
+                      ? "Event has ended. Final rankings are closed."
+                      : "Leaderboard opens when the event goes live."}
+                  </div>
+                ) : leaderboard.length === 0 ? (
                   <div className="text-center py-8 text-green-600">
                     No rankings yet. Be the first to solve challenges!
                   </div>
                 ) : (
-                  leaderboard.map((player, idx) => (
+                  leaderboard.slice(0, 5).map((player) => (
                     <div
-                      key={idx}
+                      key={player.username || player.rank}
                       className={`flex items-center justify-between p-3 rounded border-2 ${
                         player.username === user?.username
                           ? "border-green-500/50 bg-green-950/20"
@@ -533,12 +533,12 @@ export default function DashboardPage() {
                         </div>
                       </div>
 
-                      <div className="text-right">
-                        <div className="text-orange-400 font-bold">
+                      <div className="text-right shrink-0">
+                        <div className="text-orange-400 font-bold tabular-nums">
                           {player.score}
                         </div>
-                        <div className="text-orange-600 text-xs">
-                          {player.solves} solves
+                        <div className="text-orange-600 text-xs tabular-nums">
+                          {player.solves ?? player.solved ?? 0} solves
                         </div>
                       </div>
                     </div>

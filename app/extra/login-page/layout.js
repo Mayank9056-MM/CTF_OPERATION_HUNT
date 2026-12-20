@@ -1,31 +1,9 @@
-import { Geist, Geist_Mono } from "next/font/google";
-import { TooltipProvider } from "@/components/ui/tooltip";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata = {
-  title: "Hidden Page",
-  description: "Hidden page",
+  title: "Phantom Cell — Classified Terminal",
+  description: "Restricted access terminal.",
+  robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }) {
-  return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <TooltipProvider>
-          {children}
-        </TooltipProvider>
-      </body>
-    </html>
-  );
+export default function ExtraLoginLayout({ children }) {
+  return children;
 }

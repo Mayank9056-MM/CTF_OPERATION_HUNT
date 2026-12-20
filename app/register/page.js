@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 // Validation functions
 const validateEmail = (email) => {
@@ -72,6 +73,7 @@ export default function RegisterPage() {
 
   // Glitch effect
   useEffect(() => {
+    let resetTimer;
     const interval = setInterval(() => {
       const glitchChars = [
         "R",
@@ -96,10 +98,13 @@ export default function RegisterPage() {
         .map(() => glitchChars[Math.floor(Math.random() * glitchChars.length)])
         .join("");
       setGlitchText(randomGlitch);
-      setTimeout(() => setGlitchText("REGISTER"), 100);
+      resetTimer = setTimeout(() => setGlitchText("REGISTER"), 100);
     }, 4000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (resetTimer) clearTimeout(resetTimer);
+    };
   }, []);
 
   // Mouse tracking
@@ -259,7 +264,10 @@ export default function RegisterPage() {
       />
 
       {/* Register card */}
-      <div className="relative z-10 w-full max-w-xl">
+      <div className="relative z-10 w-full max-w-xl py-6">
+        <div className="flex justify-center mb-6">
+          <BrandLogo href="/" size="sm" showTagline={true} />
+        </div>
         <Card className="border-green-500/30 bg-black/80 backdrop-blur-sm shadow-lg shadow-green-500/10">
           <CardHeader className="space-y-4 pb-8">
             {/* Glitch title */}
@@ -518,7 +526,7 @@ export default function RegisterPage() {
                   onValueChange={(value) => {
                     handleChange("playerType", value);
                     // Clear team name if switching to individual
-                    if (value === "player") {
+                    if (value === "single") {
                       handleChange("teamName", "");
                     }
                   }}
@@ -619,7 +627,7 @@ export default function RegisterPage() {
 
         {/* Footer branding */}
         <div className="text-center mt-6 text-xs text-green-700">
-          <p>H.V.P.M. College of Engineering • OSINT CTF 2024</p>
+          <p>H.V.P.M. College of Engineering • OSINT CTF 2026</p>
         </div>
       </div>
     </div>

@@ -58,6 +58,11 @@ const challengeSchema = new mongoose.Schema(
       enum: ["NORMAL", "SECTION_COMPLETE", "SEQUENTIAL"],
       default: "NORMAL",
     },
+    type: {
+      type: String,
+      enum: ["QUESTION", "TASK"],
+      default: "QUESTION",
+    },
     subQuestions: [subQuestionSchema],
     // Image support
     hasImage: {
@@ -114,8 +119,12 @@ const challengeSchema = new mongoose.Schema(
 );
 
 challengeSchema.pre("save", async function () {
-  // hash flag
-  if (this.isModified("flagHash")) {
+  // hash flag only when present and not already a bcrypt hash
+  if (
+    this.isModified("flagHash") &&
+    this.flagHash &&
+    !this.flagHash.startsWith("$2")
+  ) {
     this.flagHash = await bcrypt.hash(this.flagHash, 10);
   }
 
