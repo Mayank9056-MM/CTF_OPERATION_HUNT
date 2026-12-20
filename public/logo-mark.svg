@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="CTF Hunt Logo Mark">
+  <!-- Corner viewfinder brackets -->
+  <g fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M10 22V10H22" />
+    <path d="M42 10H54V22" />
+    <path d="M10 42V54H22" />
+    <path d="M42 54H54V42" />
+  </g>
+
+  <!-- Three-phase signal trail -->
+  <line x1="19" y1="45" x2="31" y2="33" stroke="#22c55e" stroke-width="3.6" stroke-linecap="round" />
+  <line x1="31" y1="33" x2="42.5" y2="21.5" stroke="#f97316" stroke-width="3.6" stroke-linecap="round" />
+
+  <!-- Phase I node (Green) -->
+  <circle cx="19" cy="45" r="4.8" fill="#22c55e" />
+
+  <!-- Phase II node (Orange) -->
+  <circle cx="31" cy="33" r="4.4" fill="#f97316" />
+
+  <!-- Phase III target node (Red) -->
+  <circle cx="42.5" cy="21.5" r="8" fill="#020617" stroke="#f87171" stroke-width="3.3" />
+  <circle cx="42.5" cy="21.5" r="3.2" fill="#f87171" />
+</svg>
