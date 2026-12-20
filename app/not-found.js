@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Home, Search, AlertTriangle, Terminal, ArrowLeft } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function NotFound() {
   const router = useRouter();
@@ -127,6 +128,9 @@ export default function NotFound() {
       </div>
 
       <div className="relative z-10 w-full max-w-4xl px-6 py-12">
+        <div className="flex justify-center mb-8">
+          <BrandLogo href="/" size="sm" showTagline={true} />
+        </div>
         {/* Main Error Display */}
         <div className="text-center mb-12">
           {/* Warning Icon */}
@@ -162,7 +166,7 @@ export default function NotFound() {
           </h2>
 
           <p className="text-lg text-green-400 mb-2">
-            The page you're looking for doesn't exist in our system.
+            The page you&apos;re looking for doesn&apos;t exist in our system.
           </p>
           <p className="text-sm text-green-600">
             It might have been moved, deleted, or never existed.
@@ -313,7 +317,7 @@ export default function NotFound() {
               { label: "Home", href: "/", icon: "🏠" },
               { label: "Register", href: "/register", icon: "📝" },
               { label: "Login", href: "/login", icon: "🔐" },
-              { label: "Challenges", href: "/challenges", icon: "🎯" },
+              { label: "Challenges", href: "/game", icon: "🎯" },
             ].map((link, idx) => (
               <Link key={idx} href={link.href}>
                 <div className="text-center p-4 bg-green-950/20 border border-green-500/30 rounded hover:border-green-500 hover:bg-green-950/40 transition-all cursor-pointer group">

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect, useSyncExternalStore } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy, Target, Loader2 } from "lucide-react";
 import ChallengeList from "@/components/game/ChallengeList";
@@ -11,38 +12,58 @@ import MissionBriefing from "@/components/game/MissionBriefing";
 import { useChallenge } from "@/hooks/useChallenge";
 import { useLeaderBoard } from "@/hooks/useLeaderBoard";
 import { useStats } from "@/hooks/useStats";
-import { useRouter } from "next/navigation";
 import { useEventStatus } from "@/hooks/useEventStatus";
 import { useCurrentUser } from "@/hooks/useCurentUser";
 import { toast } from "sonner";
 
-export default function GamePage() {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [activeTab, setActiveTab] = useState("challenges");
-  const [hasSeenBriefing, setHasSeenBriefing] = useState(false);
+const subscribeNoop = () => () => {};
+const getClientHydrated = () => true;
+const getServerHydrated = () => false;
 
+function GamePageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const isHydrated = useSyncExternalStore(
+    subscribeNoop,
+    getClientHydrated,
+    getServerHydrated,
+  );
 
-  const { data: challenges, isLoading: loadingChallenges } = useChallenge();
-  const { data: leaderboardData, isLoading: loadingLeaderboard } = useLeaderBoard();
-  const { data: stats, isLoading: loadingStats } = useStats();
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [selectedTab, setSelectedTab] = useState(null);
+  const [briefingDismissed, setBriefingDismissed] = useState(false);
+
+  const activeTab =
+    selectedTab ??
+    (tabParam === "leaderboard" || tabParam === "challenges"
+      ? tabParam
+      : "challenges");
+
+  const hasSeenBriefing =
+    briefingDismissed ||
+    (isHydrated && localStorage.getItem("mission-briefing-seen") === "true");
+
   const { data: eventData, isLoading: loadingEvent } = useEventStatus();
-  const { user: userData } = useCurrentUser();
+  const isLive = eventData?.status === "LIVE";
 
-  // Check if user has seen briefing
-  useEffect(() => {
-    const seen = localStorage.getItem("mission-briefing-seen") === "true";
-    setHasSeenBriefing(seen);
-  }, []);
+  const { data: challenges, isLoading: loadingChallenges } = useChallenge({
+    enabled: isLive,
+  });
+  const { data: leaderboardData, isLoading: loadingLeaderboard } =
+    useLeaderBoard({ enabled: isLive });
+  const { data: stats, isLoading: loadingStats } = useStats({
+    enabled: isLive,
+  });
+  const { user: userData } = useCurrentUser();
 
   useEffect(() => {
     if (!loadingEvent && eventData?.status !== "LIVE") {
-      router.replace("/dashboard");
       toast.info("Event not live!");
+      router.replace("/dashboard");
     }
   }, [eventData, loadingEvent, router]);
 
-  // Mouse tracking
   const handleMouseMove = (e) => {
     setMousePos({
       x: (e.clientX / window.innerWidth - 0.5) * 20,
@@ -52,16 +73,16 @@ export default function GamePage() {
 
   const handleBriefingComplete = () => {
     localStorage.setItem("mission-briefing-seen", "true");
-    setHasSeenBriefing(true);
+    setBriefingDismissed(true);
   };
 
   const handleBriefingBack = () => {
-    router.push('/dashboard');
+    router.push("/dashboard");
   };
 
-  const firstName = userData?.fullName?.split(' ')[0] || userData?.username || 'Agent';
+  const firstName =
+    userData?.fullName?.split(" ")[0] || userData?.username || "Agent";
 
-  // Show briefing if not seen yet
   if (!hasSeenBriefing) {
     return (
       <MissionBriefing
@@ -72,12 +93,14 @@ export default function GamePage() {
     );
   }
 
-  if (loadingStats || loadingEvent || loadingLeaderboard || loadingChallenges) {
+  if (loadingEvent || loadingStats || loadingLeaderboard || loadingChallenges) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-green-400 animate-spin mx-auto mb-4" />
-          <p className="text-green-400 font-mono text-sm">Loading mission data...</p>
+          <p className="text-green-400 font-mono text-sm">
+            Loading mission data...
+          </p>
         </div>
       </div>
     );
@@ -117,16 +140,13 @@ export default function GamePage() {
       {/* Content */}
       <div className="relative z-10 min-h-screen p-4 sm:p-6">
         <div className="max-w-7xl mx-auto">
-          {/* Header */}
           <GameHeader />
 
-          {/* Stats Bar */}
           <StatsBar stats={stats} challengesCount={challenges?.length || 0} />
 
-          {/* Main Content */}
           <Tabs
             value={activeTab}
-            onValueChange={setActiveTab}
+            onValueChange={setSelectedTab}
             className="w-full"
           >
             <TabsList className="grid w-full grid-cols-2 bg-black/60 border-2 border-green-500/30 mb-4 sm:mb-6">
@@ -170,5 +190,19 @@ export default function GamePage() {
         }
       `}</style>
     </div>
+  );
+}
+
+export default function GamePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+          <Loader2 className="w-12 h-12 text-green-400 animate-spin" />
+        </div>
+      }
+    >
+      <GamePageContent />
+    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -71,21 +71,34 @@ export default function ChallengeCard({
   const isLocked = !challenge.isUnlocked;
   const colors = getColorClasses(sectionColor);
 
+  const handleOpen = () => {
+    if (!isLocked) setIsModalOpen(true);
+  };
+
   return (
     <>
       <Card
+        role={isLocked ? undefined : "button"}
+        tabIndex={isLocked ? -1 : 0}
+        aria-disabled={isLocked}
+        onKeyDown={(e) => {
+          if (!isLocked && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            handleOpen();
+          }
+        }}
         className={`border-2 ${
           isSolved
             ? "border-green-500/50 bg-green-950/20"
             : isLocked
               ? "border-gray-500/30 bg-gray-950/10"
               : `${colors.border}/40 bg-black/60`
-        } backdrop-blur-sm relative overflow-hidden group transition-all ${
+        } backdrop-blur-sm relative overflow-hidden group transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 ${
           isLocked
             ? "cursor-not-allowed opacity-50"
             : `cursor-pointer ${colors.hover}`
         }`}
-        onClick={() => !isLocked && setIsModalOpen(true)}
+        onClick={handleOpen}
       >
         {/* Glow effect */}
         {!isLocked && !isSolved && (

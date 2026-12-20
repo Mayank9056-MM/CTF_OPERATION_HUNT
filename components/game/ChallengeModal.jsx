@@ -40,7 +40,58 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const [expandedHints, setExpandedHints] = useState(false);
-  const [revealedHints, setRevealedHints] = useState([]);
+  const [revealedHints, setRevealedHints] = useState(() =>
+    Array.isArray(challenge.hintsUsed) ? challenge.hintsUsed : [],
+  );
+  const [hintTexts, setHintTexts] = useState(() => {
+    const initial = {};
+    (challenge.hints || []).forEach((h, idx) => {
+      const hintIndex = h.index ?? idx;
+      if (h.isUsed && h.text) {
+        initial[hintIndex] = h.text;
+      }
+    });
+    return initial;
+  });
+
+  // Sync persisted hint state when challenge refetches
+  React.useEffect(() => {
+    if (Array.isArray(challenge.hintsUsed)) {
+      setRevealedHints((prev) =>
+        Array.from(new Set([...prev, ...challenge.hintsUsed])),
+      );
+    }
+    if (Array.isArray(challenge.hints)) {
+      setHintTexts((prev) => {
+        const next = { ...prev };
+        challenge.hints.forEach((h, idx) => {
+          const hintIndex = h.index ?? idx;
+          if (h.isUsed && h.text) {
+            next[hintIndex] = h.text;
+          }
+        });
+        return next;
+      });
+    }
+  }, [challenge.hintsUsed, challenge.hints]);
+
+  // Close modal on Escape & lock background scroll
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        if (imageModalOpen) setImageModalOpen(false);
+        else onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, imageModalOpen, onClose]);
 
   const subQuestions = challenge.subQuestions || [];
   const hasSubQuestions = subQuestions.length > 0 && challenge.hasSubQuestions;
@@ -91,7 +142,12 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
       {
         onSuccess: (data) => {
           if (data.success) {
-            setRevealedHints((prev) => [...prev, hintIndex]);
+            setRevealedHints((prev) =>
+              prev.includes(hintIndex) ? prev : [...prev, hintIndex],
+            );
+            if (data.hint) {
+              setHintTexts((prev) => ({ ...prev, [hintIndex]: data.hint }));
+            }
           }
         },
       },
@@ -385,7 +441,7 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
                           {isRevealed ? (
                             <div className="bg-yellow-950/30 border border-yellow-500/30 rounded p-3">
                               <p className="text-yellow-200 text-sm leading-relaxed">
-                                {hint.text}
+                                {hintTexts[index] ?? hint.text ?? "Loading hint..."}
                               </p>
                             </div>
                           ) : (
@@ -544,7 +600,7 @@ export default function ChallengeModal({ challenge, isOpen, onClose }) {
                 <CheckCircle2 className="h-4 w-4 text-green-400" />
                 <AlertDescription className="text-green-400 text-sm">
                   {challenge.type === "TASK" ? "Task" : "Question"} solved! You
-                  earned {challenge.points} points.
+                  earned {challenge.pointsAwarded ?? challenge.points} points.
                 </AlertDescription>
               </Alert>
             ) : (

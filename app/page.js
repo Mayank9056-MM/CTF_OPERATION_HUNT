@@ -22,6 +22,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { useEventStatus } from "@/hooks/useEventStatus";
+import { BrandLogo } from "@/components/BrandLogo";
+import { SITE_CONFIG } from "@/lib/siteConfig";
 
 export default function LandingPage() {
   const [timeLeft, setTimeLeft] = useState({
@@ -30,24 +32,27 @@ export default function LandingPage() {
     minutes: 0,
     seconds: 0,
   });
+  const [countdownElapsed, setCountdownElapsed] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [glitchText, setGlitchText] = useState("OSINT CTF");
-  const [mounted, setMounted] = useState(false);
 
-  const { data: eventData, isLoading: eventLoading } = useEventStatus();
+  const { data: eventData } = useEventStatus();
 
-  // Event date: February 26, 2026, 9:00 AM IST
-  const eventDate = new Date(eventData?.event?.startTime);
+  const startTimeRaw = eventData?.event?.startTime || SITE_CONFIG.eventStartISO;
+  const eventStartMs = new Date(startTimeRaw).getTime();
+  const hasValidStart = Number.isFinite(eventStartMs);
 
   // Calculate time remaining
   useEffect(() => {
-    setMounted(true);
-
     const calculateTimeLeft = () => {
-      const now = new Date().getTime();
-      const distance = eventDate.getTime() - now;
+      if (!hasValidStart) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+        return;
+      }
 
+      const distance = eventStartMs - Date.now();
       if (distance > 0) {
+        setCountdownElapsed(false);
         setTimeLeft({
           days: Math.floor(distance / (1000 * 60 * 60 * 24)),
           hours: Math.floor(
@@ -57,6 +62,7 @@ export default function LandingPage() {
           seconds: Math.floor((distance % (1000 * 60)) / 1000),
         });
       } else {
+        setCountdownElapsed(true);
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
       }
     };
@@ -64,10 +70,11 @@ export default function LandingPage() {
     calculateTimeLeft();
     const interval = setInterval(calculateTimeLeft, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [eventStartMs, hasValidStart]);
 
   // Glitch effect
   useEffect(() => {
+    let resetTimer;
     const glitchInterval = setInterval(() => {
       const glitchChars = [
         "O",
@@ -84,14 +91,17 @@ export default function LandingPage() {
         "N",
         "7",
       ];
-      const randomGlitch = Array(8)
+      const randomGlitch = Array(9)
         .fill(0)
         .map(() => glitchChars[Math.floor(Math.random() * glitchChars.length)])
         .join("");
       setGlitchText(randomGlitch);
-      setTimeout(() => setGlitchText("OSINT CTF"), 100);
+      resetTimer = setTimeout(() => setGlitchText("OSINT CTF"), 100);
     }, 3000);
-    return () => clearInterval(glitchInterval);
+    return () => {
+      clearInterval(glitchInterval);
+      if (resetTimer) clearTimeout(resetTimer);
+    };
   }, []);
 
   // Mouse tracking
@@ -111,6 +121,7 @@ export default function LandingPage() {
   });
 
   useEffect(() => {
+    let resetTimer;
     const glitchNumbers = setInterval(() => {
       const keys = ["days", "hours", "minutes", "seconds"];
       const randomKey = keys[Math.floor(Math.random() * keys.length)];
@@ -121,7 +132,7 @@ export default function LandingPage() {
         seconds: false,
         [randomKey]: true,
       });
-      setTimeout(() => {
+      resetTimer = setTimeout(() => {
         setNumberGlitch({
           days: false,
           hours: false,
@@ -130,12 +141,16 @@ export default function LandingPage() {
         });
       }, 100);
     }, 2000);
-    return () => clearInterval(glitchNumbers);
+    return () => {
+      clearInterval(glitchNumbers);
+      if (resetTimer) clearTimeout(resetTimer);
+    };
   }, []);
 
-  if (!mounted) return null;
-
-  const isEventStarted = new Date().getTime() >= eventDate.getTime();
+  const isEventEnded = eventData?.status === "ENDED";
+  const isEventLive = eventData?.status === "LIVE";
+  const isEventStarted =
+    isEventLive || isEventEnded || (hasValidStart && countdownElapsed);
 
   return (
     <div
@@ -170,14 +185,64 @@ export default function LandingPage() {
 
       {/* Content */}
       <div className="relative z-10 min-h-screen">
+        {/* Minimal Brand Navigation */}
+        <header className="sticky top-0 z-30 border-b border-green-500/20 bg-slate-950/80 backdrop-blur-md">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-4">
+            <BrandLogo href="/" size="sm" showTagline={true} />
+            <nav
+              aria-label="Primary"
+              className="flex items-center gap-2 sm:gap-3"
+            >
+              <Link href="/rules">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-green-400 hover:text-green-300 hover:bg-green-500/10 hidden sm:inline-flex"
+                >
+                  Rules
+                </Button>
+              </Link>
+              <Link href="/login">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-orange-500/60 text-orange-400 hover:bg-orange-500/10 font-bold"
+                >
+                  Login
+                </Button>
+              </Link>
+              <Link href="/register">
+                <Button
+                  size="sm"
+                  className="bg-green-500 hover:bg-green-400 text-black font-bold"
+                >
+                  Register
+                </Button>
+              </Link>
+            </nav>
+          </div>
+        </header>
+
         {/* Hero Section */}
-        <section className="min-h-screen flex flex-col items-center justify-center px-6 py-12">
-          <div className="max-w-6xl w-full text-center space-y-12">
+        <section className="min-h-[calc(100vh-4.5rem)] flex flex-col items-center justify-center px-6 py-12">
+          <div className="max-w-6xl w-full text-center space-y-10 sm:space-y-12">
             {/* Status Badge */}
             <div className="inline-flex items-center gap-2 px-6 py-3 bg-green-950/50 border-2 border-green-500/50 rounded-full backdrop-blur-sm">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+              <div
+                className={`w-2 h-2 rounded-full ${
+                  isEventEnded
+                    ? "bg-red-400"
+                    : isEventLive
+                      ? "bg-green-500 animate-pulse"
+                      : "bg-green-500 animate-pulse"
+                }`}
+              />
               <span className="text-green-400 font-bold tracking-wider text-sm">
-                {isEventStarted ? "EVENT LIVE NOW" : "REGISTRATION OPEN"}
+                {isEventEnded
+                  ? "EVENT CONCLUDED"
+                  : isEventLive
+                    ? "EVENT LIVE NOW"
+                    : "REGISTRATION OPEN"}
               </span>
             </div>
 
@@ -293,7 +358,7 @@ export default function LandingPage() {
                 <p className="text-green-300 leading-relaxed mb-4">
                   Open Source Intelligence (OSINT) is the practice of collecting
                   and analyzing publicly available information. In this CTF,
-                  you'll use these skills to track down clues, solve puzzles,
+                  you&apos;ll use these skills to track down clues, solve puzzles,
                   and complete challenges.
                 </p>
                 <p className="text-green-600 text-sm">
@@ -308,9 +373,10 @@ export default function LandingPage() {
                   The Mission
                 </h4>
                 <p className="text-orange-300 leading-relaxed mb-4">
-                  Track down one of history's most elusive targets using OSINT
-                  techniques. Analyze social media, metadata, web archives, and
-                  geographic data to solve 25+ challenges and climb the
+                  Track down one of history&apos;s most elusive targets using
+                  OSINT techniques. Analyze social media, metadata, web
+                  archives, and geographic data to solve{" "}
+                  {SITE_CONFIG.challengeCount} phased challenges and climb the
                   leaderboard.
                 </p>
                 <p className="text-orange-600 text-sm">
@@ -415,8 +481,10 @@ export default function LandingPage() {
               <Card className="border-green-500/30 bg-black/60 backdrop-blur-sm p-8 text-center">
                 <Target className="w-12 h-12 text-green-400 mx-auto mb-4" />
                 <h4 className="text-green-400 text-sm mb-2">CHALLENGES</h4>
-                <p className="text-2xl font-bold text-green-400 mb-1">12+</p>
-                <p className="text-green-600 text-sm">OSINT tasks</p>
+                <p className="text-2xl font-bold text-green-400 mb-1">
+                  {SITE_CONFIG.challengeCount}
+                </p>
+                <p className="text-green-600 text-sm">Phased OSINT tasks</p>
               </Card>
             </div>
 
@@ -528,8 +596,8 @@ export default function LandingPage() {
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/register">
-                <Button className="px-12 py-8 text-xl bg-gradient-to-r from-green-500 to-green-600 hover:from-green-400 hover:to-green-500 text-black font-bold shadow-lg shadow-green-500/50 hover:shadow-green-500/70 transition-all transform hover:scale-105 animate-pulse">
-                  <UserPlus className="w-6 h-6 mr-3" />
+                <Button className="px-10 sm:px-12 py-6 sm:py-7 text-lg sm:text-xl bg-gradient-to-r from-green-500 to-green-600 hover:from-green-400 hover:to-green-500 text-black font-bold shadow-lg shadow-green-500/40 hover:shadow-green-500/60 transition-all transform hover:scale-105">
+                  <UserPlus className="w-5 h-5 sm:w-6 sm:h-6 mr-3" />
                   REGISTER NOW
                 </Button>
               </Link>
@@ -548,20 +616,21 @@ export default function LandingPage() {
 
         {/* Footer */}
         <footer className="px-6 py-12 border-t border-green-500/20">
-          <div className="max-w-6xl mx-auto text-center space-y-4">
-            <p className="text-green-400 font-bold text-lg">
-              H.V.P.M. COLLEGE OF ENGINEERING
+          <div className="max-w-6xl mx-auto flex flex-col items-center text-center space-y-4">
+            <BrandLogo href="/" size="sm" showTagline={true} />
+            <p className="text-green-400 font-bold text-base sm:text-lg pt-2">
+              {SITE_CONFIG.organizer.toUpperCase()}
             </p>
             <p className="text-green-600 text-sm">
-              OSINT CTF 2026 • The Osama Bin Laden Hunt
+              {SITE_CONFIG.eventName} • {SITE_CONFIG.subtitle}
             </p>
             <p className="text-green-700 text-xs">
               Questions? Contact us at{" "}
               <a
-                href="mailto:ctf@hvpm.edu.in"
-                className="text-green-400 hover:text-green-300"
+                href={`mailto:${SITE_CONFIG.contactEmail}`}
+                className="text-green-400 hover:text-green-300 underline"
               >
-                ctf@hvpm.edu.in
+                {SITE_CONFIG.contactEmail}
               </a>
             </p>
           </div>

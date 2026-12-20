@@ -81,41 +81,32 @@ export default function EndingCredits({ userScore = 0, userRank = null }) {
   // Stats reveal: show each block with stagger
   useEffect(() => {
     if (phase !== "stats") return;
-    CREDIT_BLOCKS.forEach((_, i) => {
-      const t = setTimeout(() => {
+    const timers = CREDIT_BLOCKS.map((_, i) =>
+      setTimeout(() => {
         setVisibleStats((p) => [...p, i]);
-      }, i * 600);
-      return () => clearTimeout(t);
-    });
-    // Score + transition to debrief
-    // const tScore = setTimeout(
-    //   () => setShowScore(true),
-    //   CREDIT_BLOCKS.length * 600 + 400,
-    // );
-    const tDebrief = setTimeout(
-      () => setPhase("debrief"),
-      CREDIT_BLOCKS.length * 600 + 2000,
+      }, i * 600),
     );
-    return () => {
-      // clearTimeout(tScore);
-      clearTimeout(tDebrief);
-    };
+    timers.push(
+      setTimeout(
+        () => setPhase("debrief"),
+        CREDIT_BLOCKS.length * 600 + 2000,
+      ),
+    );
+    return () => timers.forEach(clearTimeout);
   }, [phase]);
 
   // Debrief text lines
   useEffect(() => {
     if (phase !== "debrief") return;
-    DEBRIEF_LINES.forEach((line, i) => {
-      const t = setTimeout(() => {
+    const timers = DEBRIEF_LINES.map((line, i) =>
+      setTimeout(() => {
         setVisibleLines((p) => [...p, line]);
-      }, i * 650);
-      return () => clearTimeout(t);
-    });
-    const tBtn = setTimeout(
-      () => setShowButton(true),
-      DEBRIEF_LINES.length * 650 + 1000,
+      }, i * 650),
     );
-    return () => clearTimeout(tBtn);
+    timers.push(
+      setTimeout(() => setShowButton(true), DEBRIEF_LINES.length * 650 + 1000),
+    );
+    return () => timers.forEach(clearTimeout);
   }, [phase]);
 
   return (
@@ -220,36 +211,6 @@ export default function EndingCredits({ userScore = 0, userRank = null }) {
                       </div>
                     ),
                 )}
-              </div>
-            )}
-
-            {/* ── USER SCORE ── */}
-            {/* {showScore && (
-              <div
-                className="border-2 border-green-400/35 bg-green-950/20 p-5 sm:p-6 md:p-8 text-center mb-8 sm:mb-10 md:mb-12"
-                style={{
-                  animation: "credFadeUp 0.5s ease-out",
-                  boxShadow:
-                    "0 0 60px rgba(74,222,128,0.08), inset 0 0 30px rgba(74,222,128,0.04)",
-                }}
-              >
-                <div className="font-mono text-xs sm:text-sm tracking-[0.3em] text-green-600 mb-3 sm:mb-4">
-                  YOUR FINAL SCORE
-                </div>
-                <div
-                  className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-green-400 mb-2 sm:mb-3 tabular-nums"
-                  style={{ textShadow: "0 0 40px rgba(74,222,128,0.8)" }}
-                >
-                  {userScore.toLocaleString()}
-                </div>
-                {userRank && (
-                  <div className="font-mono text-sm sm:text-base text-green-600 mb-1">
-                    RANK #{userRank} GLOBALLY
-                  </div>
-                )}
-                <div className="font-mono text-xs sm:text-sm text-green-800 tracking-widest">
-                  OPERATION HUNT — COMPLETE
-                </div>
               </div>
             )}
 

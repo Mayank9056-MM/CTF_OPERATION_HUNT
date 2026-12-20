@@ -21,7 +21,11 @@ const TRANSMISSION_LINES = [
   { text: 'DATE-TIME: 110901Z SEP 2001', delay: 880 },
 ];
 
-export default function MissionBriefing({ onComplete, userFirstName = 'Agent' }) {
+export default function MissionBriefing({
+  onComplete,
+  onBack,
+  userFirstName = "Agent",
+}) {
   const router = useRouter();
   const [phase, setPhase] = useState('boot');
   const [visibleBootLines, setVisibleBootLines] = useState([]);
@@ -92,11 +96,11 @@ The operation begins now.`;
   // Boot sequence
   useEffect(() => {
     if (phase !== 'boot') return;
-    BOOT_LINES.forEach(({ text, delay, highlight }) => {
-      setTimeout(() => setVisibleBootLines(p => [...p, { text, highlight }]), delay);
-    });
-    const t = setTimeout(() => setPhase('static'), 2700);
-    return () => clearTimeout(t);
+    const timers = BOOT_LINES.map(({ text, delay, highlight }) =>
+      setTimeout(() => setVisibleBootLines(p => [...p, { text, highlight }]), delay)
+    );
+    timers.push(setTimeout(() => setPhase('static'), 2700));
+    return () => timers.forEach(clearTimeout);
   }, [phase]);
 
   // Static flash
@@ -110,28 +114,31 @@ The operation begins now.`;
   // Transmission header
   useEffect(() => {
     if (phase !== 'transmission') return;
-    TRANSMISSION_LINES.forEach(({ text, delay }) => {
-      setTimeout(() => setVisibleTransLines(p => [...p, text]), delay);
-    });
-    const t = setTimeout(() => setPhase('brief'), 1600);
-    return () => clearTimeout(t);
+    const timers = TRANSMISSION_LINES.map(({ text, delay }) =>
+      setTimeout(() => setVisibleTransLines(p => [...p, text]), delay)
+    );
+    timers.push(setTimeout(() => setPhase('brief'), 1600));
+    return () => timers.forEach(clearTimeout);
   }, [phase]);
 
   // Typewriter
   useEffect(() => {
     if (phase !== 'brief') return;
     let i = 0;
+    let revealTimer;
     const interval = setInterval(() => {
       if (i < missionText.length) {
         setTypedText(missionText.slice(0, i + 1));
         i++;
       } else {
         clearInterval(interval);
-        const t = setTimeout(() => setPhase('reveal'), 700);
-        return () => clearTimeout(t);
+        revealTimer = setTimeout(() => setPhase('reveal'), 700);
       }
     }, 20);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (revealTimer) clearTimeout(revealTimer);
+    };
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Reveal → show enter button after short delay (no auto-complete)
@@ -177,7 +184,7 @@ The operation begins now.`;
       {/* ── Top Navigation Bar ── */}
       <div className="relative z-20 flex items-center justify-between px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 pt-4 sm:pt-5 md:pt-6 pb-2 flex-shrink-0 border-b border-green-900/30">
         <button
-          onClick={() => router.push('/dashboard')}
+          onClick={() => (onBack ? onBack() : router.push('/dashboard'))}
           className="font-mono text-xs sm:text-sm text-green-700 hover:text-green-400 tracking-widest transition-colors duration-200 flex items-center gap-1.5 sm:gap-2 group"
         >
           <span className="transition-transform duration-200 group-hover:-translate-x-0.5">←</span>

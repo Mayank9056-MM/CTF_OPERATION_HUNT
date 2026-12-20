@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -33,12 +33,20 @@ const loadEnding = () =>
 const saveEnding = () =>
   typeof window !== "undefined" && localStorage.setItem(LS_ENDING, "true");
 
+const subscribeNoop = () => () => {};
+const getClientHydrated = () => true;
+const getServerHydrated = () => false;
+
 export default function ChallengeList({ challenges }) {
+  const hydrated = useSyncExternalStore(
+    subscribeNoop,
+    getClientHydrated,
+    getServerHydrated,
+  );
   const [expandedSection, setExpandedSection] = useState("A");
-  const [showStory, setShowStory] = useState(null); // 'A' | 'B' | 'C' | null
+  const [viewedStories, setViewedStories] = useState([]);
+  const [dismissedStory, setDismissedStory] = useState(null);
   const [showEnding, setShowEnding] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
-  const pendingStoryRef = useRef(null); // prevents double-trigger across renders
   const { user: userData } = useCurrentUser();
 
   // ── Normalise challenges ─────────────────────────────────────────────────
@@ -59,61 +67,39 @@ export default function ChallengeList({ challenges }) {
   const doneB = sB.length > 0 && sB.every((c) => c.isSolved);
   const doneC = sC.length > 0 && sC.every((c) => c.isSolved);
 
-  // ── Hydrate from localStorage, then decide first story ──────────────────
-  useEffect(() => {
-    const viewed = loadViewed();
-    setHydrated(true);
+  // Derive which story (if any) should be shown without cascading setState in effects
+  const persistedViewed = hydrated ? loadViewed() : [];
+  const allViewed = new Set([...persistedViewed, ...viewedStories]);
 
-    // Section A intro is shown on very first visit
-    if (!viewed.includes("A") && !showStory) {
-      pendingStoryRef.current = "A";
-      setShowStory("A");
+  let showStory = null;
+  if (hydrated) {
+    if (!allViewed.has("A") && dismissedStory !== "A") {
+      showStory = "A";
+    } else if (doneA && !allViewed.has("B") && dismissedStory !== "B") {
+      showStory = "B";
+    } else if (doneB && !allViewed.has("C") && dismissedStory !== "C") {
+      showStory = "C";
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // ── Watch completions — trigger next unviewed story once ─────────────────
-  useEffect(() => {
-    if (!hydrated) return;
-    if (showStory) return; // don't interrupt an active story
-
-    const viewed = loadViewed();
-
-    if (doneA && !viewed.includes("B") && pendingStoryRef.current !== "B") {
-      pendingStoryRef.current = "B";
-      setShowStory("B");
-      return;
-    }
-    if (doneB && !viewed.includes("C") && pendingStoryRef.current !== "C") {
-      pendingStoryRef.current = "C";
-      setShowStory("C");
-      return;
-    }
-  }, [doneA, doneB, hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   // ── Watch for final completion → ending credits ──────────────────────────
   useEffect(() => {
-    if (!hydrated) return;
-    if (!doneC) return;
-    if (showEnding) return;
-    if (loadEnding()) return; // already seen
+    if (!hydrated || !doneC || showEnding || loadEnding()) return;
 
     const t = setTimeout(() => {
       saveEnding();
       setShowEnding(true);
     }, 1800);
     return () => clearTimeout(t);
-  }, [doneC, hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [doneC, hydrated, showEnding]);
 
   // ── Called when player clicks "BEGIN INVESTIGATION" etc. ─────────────────
   const handleStoryComplete = (section) => {
     const viewed = loadViewed();
-    if (!viewed.includes(section)) {
-      const updated = [...viewed, section];
-      saveViewed(updated);
-    }
-    pendingStoryRef.current = null;
-    setShowStory(null);
-    // auto-expand the newly unlocked (or current) section
+    const updated = viewed.includes(section) ? viewed : [...viewed, section];
+    saveViewed(updated);
+    setViewedStories(updated);
+    setDismissedStory(section);
     setExpandedSection(section);
   };
 

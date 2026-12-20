@@ -21,6 +21,28 @@ import {
   Trophy,
   Clock,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
+
+const RULE_COLOR_CLASSES = {
+  green: {
+    container: 'bg-green-950/20 border-l-4 border-green-500',
+    icon: 'text-green-400',
+    title: 'text-green-400',
+    text: 'text-green-300/80',
+  },
+  red: {
+    container: 'bg-red-950/20 border-l-4 border-red-500',
+    icon: 'text-red-400',
+    title: 'text-red-400',
+    text: 'text-red-300/80',
+  },
+  orange: {
+    container: 'bg-orange-950/20 border-l-4 border-orange-500',
+    icon: 'text-orange-400',
+    title: 'text-orange-400',
+    text: 'text-orange-300/80',
+  },
+};
 
 export default function RulesPage() {
   const router = useRouter();
@@ -29,13 +51,17 @@ export default function RulesPage() {
 
   // Glitch effect
   useEffect(() => {
+    let resetTimer;
     const interval = setInterval(() => {
       const chars = ['R', 'U', 'L', 'E', 'S', '@', '#', '$', '3', '5'];
       const glitch = Array(5).fill(0).map(() => chars[Math.floor(Math.random() * chars.length)]).join('');
       setGlitchText(glitch);
-      setTimeout(() => setGlitchText('RULES'), 100);
+      resetTimer = setTimeout(() => setGlitchText('RULES'), 100);
     }, 3000);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (resetTimer) clearTimeout(resetTimer);
+    };
   }, []);
 
   // Mouse tracking
@@ -83,11 +109,13 @@ export default function RulesPage() {
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="mb-8">
-            {/* Back button */}
-            <div className="mb-6">
+            {/* Brand + Back button */}
+            <div className="flex items-center justify-between gap-4 pb-4 mb-6 border-b border-green-500/20">
+              <BrandLogo href="/" size="sm" showTagline={false} />
               <Button
                 onClick={() => router.back()}
                 variant="outline"
+                size="sm"
                 className="border-green-500/50 text-green-400 hover:bg-green-500/10"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
@@ -159,22 +187,25 @@ export default function RulesPage() {
                     title: 'No Collaboration Between Teams',
                     text: 'Each team/individual must work independently. Sharing flags or solutions is prohibited.',
                   },
-                ].map((rule, idx) => (
-                  <div
-                    key={idx}
-                    className={`flex items-start gap-4 p-4 bg-${rule.color}-950/20 border-l-4 border-${rule.color}-500 rounded`}
-                  >
-                    <rule.icon className={`w-6 h-6 text-${rule.color}-400 flex-shrink-0 mt-1`} />
-                    <div>
-                      <div className={`text-${rule.color}-400 font-bold mb-1`}>
-                        {rule.title}
-                      </div>
-                      <div className={`text-${rule.color}-300/80 text-sm leading-relaxed`}>
-                        {rule.text}
+                ].map((rule, idx) => {
+                  const palette = RULE_COLOR_CLASSES[rule.color] || RULE_COLOR_CLASSES.green;
+                  return (
+                    <div
+                      key={idx}
+                      className={`flex items-start gap-4 p-4 rounded ${palette.container}`}
+                    >
+                      <rule.icon className={`w-6 h-6 flex-shrink-0 mt-1 ${palette.icon}`} />
+                      <div>
+                        <div className={`font-bold mb-1 ${palette.title}`}>
+                          {rule.title}
+                        </div>
+                        <div className={`text-sm leading-relaxed ${palette.text}`}>
+                          {rule.text}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </Card>
 
@@ -208,7 +239,7 @@ export default function RulesPage() {
                   <span className="text-orange-400 mt-1">▸</span>
                   <div>
                     <strong className="text-green-400">Attempts:</strong> You have unlimited flag submission attempts,
-                    but rate limiting applies (max 10 attempts per minute).
+                    but rate limiting applies (5 failed attempts trigger a 60-second cooldown per challenge).
                   </div>
                 </div>
 
@@ -231,8 +262,8 @@ export default function RulesPage() {
                 <div className="flex items-start gap-3">
                   <span className="text-orange-400 mt-1">▸</span>
                   <div>
-                    <strong className="text-green-400">Hints:</strong> Hints are available for each challenge.
-                    Using hints does NOT reduce points.
+                    <strong className="text-green-400">Hints:</strong> Hints are available for select challenges.
+                    Using a hint applies a penalty deducted from that challenge&apos;s points when solved (never below 0).
                   </div>
                 </div>
               </div>
@@ -266,7 +297,7 @@ export default function RulesPage() {
                     </div>
                     <div className="flex justify-between">
                       <span>End Time:</span>
-                      <span className="text-red-400 font-bold">February 26, 2026 - 9:00 AM IST</span>
+                      <span className="text-red-400 font-bold">February 26, 2026 - 12:00 PM IST</span>
                     </div>
                   </div>
                 </div>

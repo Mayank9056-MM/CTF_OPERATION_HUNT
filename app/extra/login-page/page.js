@@ -322,7 +322,7 @@ export default function LoginPage() {
 
             {phase === "login" && (
               <form onSubmit={handleLogin} autoComplete="off">
-                <div className="section-label">// IDENTITY VERIFICATION REQUIRED</div>
+                <div className="section-label">{"// IDENTITY VERIFICATION REQUIRED"}</div>
 
                 <div className="field">
                   <label className="field-label">OPERATIVE ID</label>
@@ -363,7 +363,7 @@ export default function LoginPage() {
 
             {phase === "flag" && (
               <div className="flag-section">
-                <div className="flag-status">// ACCESS GRANTED — IDENTITY CONFIRMED</div>
+                <div className="flag-status">{"// ACCESS GRANTED — IDENTITY CONFIRMED"}</div>
                 <hr className="divider" />
                 <div className="flag-label">MISSION FLAG — SUBMIT TO HANDLER</div>
                 <span className="flag-value">{flag}</span>

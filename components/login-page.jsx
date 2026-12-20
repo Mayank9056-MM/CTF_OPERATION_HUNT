@@ -17,6 +17,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useLogin } from "@/hooks/useLogin";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -33,21 +34,21 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [glitchText, setGlitchText] = useState("LOGIN");
-  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(
+    () => registered === "true",
+  );
 
-  // Show success message if coming from registration
+  // Clean up query param and auto-hide success alert if coming from registration
   useEffect(() => {
-    if (registered === "true") {
-      setShowSuccessMessage(true);
-      // Remove the query param
-      router.replace("/login", { scroll: false });
-      // Hide after 5 seconds
-      setTimeout(() => setShowSuccessMessage(false), 5000);
-    }
+    if (registered !== "true") return;
+    router.replace("/login", { scroll: false });
+    const t = setTimeout(() => setShowSuccessMessage(false), 5000);
+    return () => clearTimeout(t);
   }, [registered, router]);
 
   // Glitch effect
   useEffect(() => {
+    let resetTimer;
     const interval = setInterval(() => {
       const glitchChars = [
         "L",
@@ -69,10 +70,13 @@ export default function LoginPage() {
         .map(() => glitchChars[Math.floor(Math.random() * glitchChars.length)])
         .join("");
       setGlitchText(randomGlitch);
-      setTimeout(() => setGlitchText("LOGIN"), 100);
+      resetTimer = setTimeout(() => setGlitchText("LOGIN"), 100);
     }, 4000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (resetTimer) clearTimeout(resetTimer);
+    };
   }, []);
 
   // Mouse tracking
@@ -186,7 +190,10 @@ export default function LoginPage() {
       />
 
       {/* Login card */}
-      <div className="relative z-10 w-full max-w-md">
+      <div className="relative z-10 w-full max-w-md py-6">
+        <div className="flex justify-center mb-6">
+          <BrandLogo href="/" size="sm" showTagline={true} />
+        </div>
         <Card className="border-green-500/30 bg-black/80 backdrop-blur-sm shadow-lg shadow-green-500/10">
           <CardHeader className="space-y-4 pb-8">
             {/* Glitch title */}
@@ -278,12 +285,12 @@ export default function LoginPage() {
                   <Label htmlFor="password" className="text-green-400 text-sm">
                     PASSWORD
                   </Label>
-                  <Link
-                    href="/forgot-password"
+                  <a
+                    href="mailto:ctf@hvpm.edu.in?subject=CTF%20Hunt%20Password%20Reset"
                     className="text-xs text-orange-400 hover:text-orange-300 underline transition-colors"
                   >
-                    Forgot password?
-                  </Link>
+                    Need help?
+                  </a>
                 </div>
                 <div className="relative">
                   <Input
@@ -362,7 +369,7 @@ export default function LoginPage() {
 
         {/* Footer branding */}
         <div className="text-center mt-6 text-xs text-green-700">
-          <p>H.V.P.M. College of Engineering • OSINT CTF 2024</p>
+          <p>H.V.P.M. College of Engineering • OSINT CTF 2026</p>
         </div>
       </div>
     </div>
