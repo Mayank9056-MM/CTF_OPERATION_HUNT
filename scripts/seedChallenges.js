@@ -125,7 +125,7 @@ async function seed() {
       unlockType: "SECTION_COMPLETE",
       type: "TASK",
       hasImage: true,
-      imageUrl: ["/uploads/toraboramountains.png"],
+      imageUrl: ["/uploads/toraboramountains.png"], // send url
     },
 
     // B3 - Question
@@ -136,7 +136,7 @@ async function seed() {
       category: "MISC",
       difficulty: "medium",
       points: 300,
-      flagHash: "CTF{12_days}",
+      flagHash: "CTF{11_days}",
       section: "B",
       sectionOrder: 3,
       unlockType: "SECTION_COMPLETE",

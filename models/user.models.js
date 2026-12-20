@@ -35,7 +35,6 @@ const userSchema = new mongoose.Schema(
     },
     playerType: {
       type: String,
-      required: [true, "Player type is required"],
       trim: true,
       enum: ["single", "team"],
       default: "single",
