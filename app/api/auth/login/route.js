@@ -1,99 +1,72 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import User from "@/models/user.models";
-import { cookies } from "next/headers";
-
-// helper functions
-
-const generateAccessToken = async (userId) => {
-  try {
-    const user = await User.findById(userId);
-
-    if (!user) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "User does not exist",
-        },
-        { status: 400 },
-      );
-    }
-
-    const accessToken = user.generateAccessToken();
-
-    await user.save({ validateBeforeSave: false });
-
-    return accessToken;
-  } catch (error) {
-    console.log(error);
-    return NextResponse.json(
-      {
-        success: false,
-        message: "something went wrong while generating access token",
-      },
-      {
-        status: 500,
-      },
-    );
-  }
-};
+import { loginSchema, parseJsonBody } from "@/lib/validation";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export async function POST(request) {
   try {
+    const ip = getClientIp(request);
+    const limit = checkRateLimit(`login:${ip}`, {
+      limit: 10,
+      windowMs: 60_000,
+    });
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Too many login attempts. Try again in ${limit.retryAfterSeconds}s`,
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(limit.retryAfterSeconds) },
+        },
+      );
+    }
+
+    const parsed = await parseJsonBody(request, loginSchema);
+    if (!parsed.ok) {
+      return NextResponse.json(
+        { success: false, message: parsed.message },
+        { status: 400 },
+      );
+    }
+
+    const { email, password } = parsed.data;
+
     await connectDB();
 
-    const body = await request.json();
-
-    const { email, password } = body;
-
-    if (!email || !password) {
-      return NextResponse.json(
-        { success: false, message: "All fields are required" },
-        { status: 400 },
-      );
-    }
-
     const loggedInUser = await User.findOne({ email });
-
     if (!loggedInUser) {
       return NextResponse.json(
-        { success: false, message: "User does not exist" },
-        { status: 400 },
-      );
-    }
-
-    // validate password
-    const isPasswordValid = await loggedInUser.isPasswordCorrect(password);
-
-    if (!isPasswordValid) {
-      return NextResponse.json(
-        { success: false, message: "Invalid password" },
+        { success: false, message: "Invalid email or password" },
         { status: 401 },
       );
     }
 
-    const token = await generateAccessToken(loggedInUser._id);
-
-    if (!token) {
+    const isPasswordValid = await loggedInUser.isPasswordCorrect(password);
+    if (!isPasswordValid) {
       return NextResponse.json(
-        { success: false, message: "Failed to generate token" },
+        { success: false, message: "Invalid email or password" },
+        { status: 401 },
+      );
+    }
+
+    if (!process.env.ACCESS_TOKEN_SECRET) {
+      console.error("Missing ACCESS_TOKEN_SECRET");
+      return NextResponse.json(
+        { success: false, message: "Server configuration error" },
         { status: 500 },
       );
     }
 
-    const user = await User.findById(loggedInUser._id).select("-password");
+    const token = loggedInUser.generateAccessToken();
 
-    if (!user) {
-      return NextResponse.json(
-        { success: false, message: "User does not exist" },
-        { status: 400 },
-      );
-    }
-
-    // Update last active
-    await User.findByIdAndUpdate(user._id, {
-      lastActive: new Date(),
-    });
+    const user = await User.findByIdAndUpdate(
+      loggedInUser._id,
+      { $set: { lastActive: new Date() } },
+      { new: true },
+    ).select("-password");
 
     const response = NextResponse.json(
       { success: true, message: "Login successful", user },
@@ -110,7 +83,7 @@ export async function POST(request) {
 
     return response;
   } catch (error) {
-    console.log(error);
+    console.error("Login error:", error);
     return NextResponse.json(
       { success: false, message: "Something went wrong while logging in" },
       { status: 500 },

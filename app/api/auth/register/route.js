@@ -2,70 +2,89 @@ import { NextResponse } from "next/server";
 import User from "@/models/user.models";
 import connectDB from "@/lib/db";
 import { sendWelcomeEmail } from "@/lib/sendEmail";
+import { parseJsonBody, registerSchema } from "@/lib/validation";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { SITE_CONFIG } from "@/lib/siteConfig";
 
 export async function POST(request) {
   try {
-    await connectDB();
-
-    const body = await request.json();
-
-    const { fullName, username, email, password, playerType, teamName } =
-      body;
-
-    if (
-      [fullName, username, email, password].some(
-        (el) => !el || el.trim() === "",
-      )
-    ) {
+    const ip = getClientIp(request);
+    const limit = checkRateLimit(`register:${ip}`, {
+      limit: 5,
+      windowMs: 60_000,
+    });
+    if (!limit.allowed) {
       return NextResponse.json(
-        { success: false, message: "All fields are required" },
+        {
+          success: false,
+          message: `Too many registration attempts. Try again in ${limit.retryAfterSeconds}s`,
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(limit.retryAfterSeconds) },
+        },
+      );
+    }
+
+    const parsed = await parseJsonBody(request, registerSchema);
+    if (!parsed.ok) {
+      return NextResponse.json(
+        { success: false, message: parsed.message },
         { status: 400 },
       );
     }
+
+    const { fullName, username, email, password, playerType, teamName } =
+      parsed.data;
+
+    await connectDB();
 
     const userExists = await User.findOne({
       $or: [{ email }, { username }],
-    });
+    }).select("_id");
 
     if (userExists) {
       return NextResponse.json(
-        { success: false, message: "User already exists" },
-        { status: 400 },
+        {
+          success: false,
+          message: "An account with this email or username already exists",
+        },
+        { status: 409 },
       );
     }
 
-    const user = await User.create({
+    const createdUser = await User.create({
       fullName,
       username,
       email,
       password,
-      playerType: playerType || "single",
-      teamName: teamName || "",
-    })
+      playerType,
+      teamName: playerType === "team" ? teamName || "" : "",
+    });
 
-    if (!user) {
-      return NextResponse.json(
-        { success: false, message: "User not created" },
-        { status: 400 },
-      );
-    }
+    const safeUser = {
+      id: createdUser._id,
+      fullName: createdUser.fullName,
+      username: createdUser.username,
+      email: createdUser.email,
+      role: createdUser.role,
+      playerType: createdUser.playerType,
+      teamName: createdUser.teamName,
+      score: createdUser.score,
+    };
 
-    // Send registration email
     try {
-      const websiteUrl =
-        process.env.NEXT_PUBLIC_WEBSITE_URL || "http://localhost:3000";
-
       await sendWelcomeEmail(
         email,
         fullName.split(" ")[0],
         username,
         email,
         playerType,
-        teamName,
-        websiteUrl,
+        safeUser.teamName,
+        SITE_CONFIG.url,
       );
     } catch (emailError) {
-      console.error("Email sending error:", emailError);
+      console.error("Email sending error:", emailError?.message || emailError);
     }
 
     return NextResponse.json(
@@ -73,12 +92,21 @@ export async function POST(request) {
         success: true,
         message:
           "User created successfully. Check your email for confirmation.",
-        user,
+        user: safeUser,
       },
       { status: 201 },
     );
   } catch (error) {
-    console.log(error);
+    if (error?.code === 11000) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "An account with this email or username already exists",
+        },
+        { status: 409 },
+      );
+    }
+    console.error("Register error:", error);
     return NextResponse.json(
       { success: false, message: "Something went wrong" },
       { status: 500 },

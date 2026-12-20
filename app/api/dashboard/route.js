@@ -1,4 +1,3 @@
-// app/api/dashboard/route.js
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import { getUserFromToken } from "@/lib/getUserFromToken";
@@ -7,12 +6,11 @@ export async function GET(req) {
   try {
     await connectDB();
 
-    // Verify authentication
     const user = await getUserFromToken(req);
 
     if (!user) {
       return NextResponse.json(
-        { success: false, message: "UnAuntenticated" },
+        { success: false, message: "Unauthenticated" },
         { status: 401 },
       );
     }
@@ -34,7 +32,7 @@ export async function GET(req) {
       { status: 200 },
     );
   } catch (error) {
-    console.log(error);
+    console.error("Dashboard error:", error);
     return NextResponse.json(
       { success: false, message: "Something went wrong" },
       { status: 500 },

@@ -1,39 +1,47 @@
 import User from "../models/user.models.js";
 import connectDB from "../lib/db.js";
 
-
 const seedAdmin = async () => {
-    console.log("Seeding admin user")
+  const email = (process.env.ADMIN_SEED_EMAIL || "admin@ctf.com")
+    .trim()
+    .toLowerCase();
+  const username = (process.env.ADMIN_SEED_USERNAME || "admin")
+    .trim()
+    .toLowerCase();
+  const password = process.env.ADMIN_SEED_PASSWORD;
 
-    await connectDB()
+  if (!password || password.length < 12) {
+    console.error(
+      "ADMIN_SEED_PASSWORD env var (min 12 chars) is required to seed an admin user.",
+    );
+    process.exit(1);
+  }
 
-    const existingAdmin = await User.findOne({ email: "admin@ctf.com", role: "admin" })
+  await connectDB();
 
-    console.log("Existing admin user:", existingAdmin)
+  const existingAdmin = await User.findOne({
+    $or: [{ email }, { username }],
+  });
 
-    if (existingAdmin) {
-        console.log("Admin user already exists")
-        process.exit(1)
-    }
+  if (existingAdmin) {
+    console.log("Admin user already exists:", existingAdmin.email);
+    process.exit(0);
+  }
 
-    const adminUser = new User.create({
-        username: "admin",
-        email: "admin@ctf.com",
-        password: "password",
-        role: "admin",
-        fullName: "Admin User",
-        isVerified: true
-    })
+  await User.create({
+    username,
+    email,
+    password,
+    role: "admin",
+    fullName: "Admin User",
+    isVerified: true,
+  });
 
-    if (!adminUser) {
-        console.log("Failed to create admin user")
-        process.exit(1)
-    }
+  console.log("Admin user created successfully:", email);
+  process.exit(0);
+};
 
-    console.log("Admin user created successfully")
-}
-
-seedAdmin()
-
-process.exit();
-
+seedAdmin().catch((err) => {
+  console.error("Failed to seed admin user:", err);
+  process.exit(1);
+});

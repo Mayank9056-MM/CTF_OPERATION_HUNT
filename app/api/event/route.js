@@ -1,39 +1,43 @@
 import connectDB from "@/lib/db";
-import { getUserFromToken } from "@/lib/getUserFromToken";
 import { NextResponse } from "next/server";
 import Event from "@/models/event.models";
 import { getEventStatus } from "@/lib/getEventStatus";
 
-export async function GET(req) {
-  await connectDB();
+export async function GET() {
+  try {
+    await connectDB();
 
-  // const user = await getUserFromToken(req);
-  // if (!user) {
-  //   return NextResponse.json(
-  //     { success: false, message: "Unauthorized" },
-  //     { status: 401 },
-  //   );
-  // }
+    const event = await Event.findOne()
+      .select("name status startTime endTime")
+      .lean();
 
-  const event = await Event.findOne();
+    if (!event) {
+      return NextResponse.json(
+        { success: false, message: "Event not found" },
+        { status: 404 },
+      );
+    }
 
-  if (!event) {
+    const status = await getEventStatus();
+
     return NextResponse.json(
-      { success: false, message: "Event not found" },
-      { status: 404 },
+      {
+        success: true,
+        event: {
+          name: event.name,
+          status,
+          startTime: event.startTime,
+          endTime: event.endTime,
+        },
+        status,
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("Event fetch error:", error);
+    return NextResponse.json(
+      { success: false, message: "Server error" },
+      { status: 500 },
     );
   }
-
-  const status = await getEventStatus();
-
-  return NextResponse.json(
-    {
-      success: true,
-      event,
-      status,
-    },
-    {
-      status: 200,
-    },
-  );
 }
